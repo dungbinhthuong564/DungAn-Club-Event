@@ -106,6 +106,17 @@
         <url-pattern>/user/UserController</url-pattern>
     </servlet-mapping>
 
+    <!-- Password Controller -->
+    <servlet>
+        <servlet-name>PasswordController</servlet-name>
+        <servlet-class>controller.PasswordController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>PasswordController</servlet-name>
+        <url-pattern>/PasswordController</url-pattern>
+    </servlet-mapping>
+
+
     <!-- 3. Phiên làm việc (Session) & Trang mặc định -->
     <session-config>
         <session-timeout>30</session-timeout>

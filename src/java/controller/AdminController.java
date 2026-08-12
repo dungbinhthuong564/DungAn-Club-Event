@@ -19,6 +19,8 @@ import model.registration.RegistrationDAO;
 import model.registration.RegistrationDTO;
 import model.user.UserDAO;
 import model.user.UserDTO;
+import model.notification.NotificationDAO;
+import model.notification.NotificationDTO;
 
 public class AdminController extends HttpServlet {
 
@@ -28,6 +30,7 @@ public class AdminController extends HttpServlet {
     private AnnouncementDAO announcementDAO;
     private RegistrationDAO registrationDAO;
     private UserDAO userDAO;
+    private NotificationDAO notificationDAO;
 
     @Override
     public void init() throws ServletException {
@@ -37,6 +40,7 @@ public class AdminController extends HttpServlet {
         announcementDAO = new AnnouncementDAO();
         registrationDAO = new RegistrationDAO();
         userDAO = new UserDAO();
+        notificationDAO = new NotificationDAO();
     }
 
     private boolean isCsrfValid(HttpServletRequest request) {
@@ -146,7 +150,19 @@ public class AdminController extends HttpServlet {
             }
 
             EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
-            eventDAO.add(event);
+            boolean success = eventDAO.add(event);
+            if (success) {
+                ArrayList<UserDTO> allUsers = userDAO.listAll();
+                for (UserDTO u : allUsers) {
+                    if ("User".equalsIgnoreCase(u.getRole())) {
+                        notificationDAO.add(new NotificationDTO(
+                            u.getId(),
+                            "Sự kiện mới: " + title,
+                            "Một sự kiện mới '" + title + "' vừa được tạo tại địa điểm: " + location + ". Hãy đăng ký tham gia ngay!"
+                        ));
+                    }
+                }
+            }
             response.sendRedirect("AdminController?action=AdminListEvents");
             return;
             
@@ -172,7 +188,19 @@ public class AdminController extends HttpServlet {
             }
 
             EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
-            eventDAO.update(event);
+            boolean success = eventDAO.update(event);
+            if (success) {
+                ArrayList<RegistrationDTO> allRegs = registrationDAO.listAll();
+                for (RegistrationDTO r : allRegs) {
+                    if (eventId.equals(r.getEventId())) {
+                        notificationDAO.add(new NotificationDTO(
+                            r.getUserId(),
+                            "Cập nhật Sự kiện: " + title,
+                            "Sự kiện '" + title + "' mà bạn đăng ký tham gia đã có thay đổi thông tin mới. Vui lòng kiểm tra lại!"
+                        ));
+                    }
+                }
+            }
             response.sendRedirect("AdminController?action=AdminListEvents");
             return;
             
@@ -284,7 +312,16 @@ public class AdminController extends HttpServlet {
             RegistrationDTO reg = registrationDAO.searchByID(registrationId);
             if (reg != null) {
                 reg.setStatus("Approved");
-                registrationDAO.update(reg);
+                boolean success = registrationDAO.update(reg);
+                if (success) {
+                    EventDTO ev = eventDAO.searchByID(reg.getEventId());
+                    String evTitle = (ev != null) ? ev.getTitle() : "sự kiện";
+                    notificationDAO.add(new NotificationDTO(
+                        reg.getUserId(),
+                        "Đăng ký Sự kiện được Phê duyệt",
+                        "Yêu cầu tham gia sự kiện '" + evTitle + "' của bạn đã được ban tổ chức PHÊ DUYỆT thành công!"
+                    ));
+                }
             }
             response.sendRedirect("AdminController?action=AdminListRegistrations");
             return;
@@ -294,7 +331,16 @@ public class AdminController extends HttpServlet {
             RegistrationDTO reg = registrationDAO.searchByID(registrationId);
             if (reg != null) {
                 reg.setStatus("Rejected");
-                registrationDAO.update(reg);
+                boolean success = registrationDAO.update(reg);
+                if (success) {
+                    EventDTO ev = eventDAO.searchByID(reg.getEventId());
+                    String evTitle = (ev != null) ? ev.getTitle() : "sự kiện";
+                    notificationDAO.add(new NotificationDTO(
+                        reg.getUserId(),
+                        "Đăng ký Sự kiện bị Từ chối",
+                        "Rất tiếc, yêu cầu tham gia sự kiện '" + evTitle + "' của bạn đã bị ban tổ chức TỪ CHỐI."
+                    ));
+                }
             }
             response.sendRedirect("AdminController?action=AdminListRegistrations");
             return;

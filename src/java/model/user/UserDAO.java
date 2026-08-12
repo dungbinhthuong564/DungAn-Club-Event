@@ -165,4 +165,19 @@ public class UserDAO implements IDAO<UserDTO, String> {
         }
         return null;
     }
+
+    public boolean updatePassword(String username, String newPassword) {
+        if (username == null || newPassword == null) return false;
+        String sql = "UPDATE [User] SET password = ? WHERE username = ?";
+        try (Connection conn = DbUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String hashedPassword = PasswordUtils.hashPassword(newPassword);
+            ps.setString(1, hashedPassword);
+            ps.setString(2, username);
+            return ps.executeUpdate() > 0;
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
 }

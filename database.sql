@@ -139,3 +139,16 @@ INSERT INTO Announcement (announcementId, clubId, title, content, createdDate) V
 ('AN001', 'CLUB01', N'Lịch sinh hoạt định kỳ tháng 8', N'Câu lạc bộ sẽ sinh hoạt định kỳ vào chiều thứ 7 hàng tuần tại phòng 202 Alpha.', '2026-08-01 08:00:00'),
 ('AN002', 'CLUB02', N'Thông báo tuyển thành viên mới', N'CLB Bóng đá tuyển thêm thành viên ở vị trí Thủ môn và Tiền đạo. Đăng ký tại văn phòng CLB.', '2026-08-05 09:00:00');
 GO
+
+-- 7. Bảng Thông báo người dùng (Notification)
+CREATE TABLE Notification (
+    notificationId INT IDENTITY(1,1) PRIMARY KEY,
+    userId VARCHAR(50) NOT NULL,
+    title NVARCHAR(200) NOT NULL,
+    content NVARCHAR(MAX) NOT NULL,
+    isRead BIT NOT NULL DEFAULT 0,
+    createdDate DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Notification_User FOREIGN KEY (userId) 
+        REFERENCES [User](id) ON DELETE CASCADE
+);
+GO

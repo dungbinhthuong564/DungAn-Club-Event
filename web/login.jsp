@@ -9,13 +9,24 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="assets/css/style.css" rel="stylesheet">
+    <!-- Dynamic Theme Customizer Script -->
+    <script>
+        (function() {
+            let themeColor = localStorage.getItem('theme-color');
+            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
+                themeColor = '#0ea5e9';
+            }
+            document.documentElement.style.setProperty('--theme-accent', themeColor);
+            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
+        })();
+    </script>
 </head>
 <body class="d-flex align-items-center justify-content-center py-5">
     <div class="container animate-fade-in" style="max-width: 480px;">
         
         <!-- Logo / Brand Title -->
         <div class="text-center mb-4">
-            <h2 class="text-gradient d-inline-block">FPT Club & Event</h2>
+            <h2 class="text-gradient d-inline-block">HoaMai Event & Club</h2>
             <p class="text-muted small">Hệ thống Quản lý Câu lạc bộ & Sự kiện nội bộ</p>
         </div>
 
@@ -56,10 +67,13 @@
                 <!-- Nút Submit -->
                 <button type="submit" class="btn btn-primary w-100 mb-3">Đăng nhập</button>
 
-                <!-- Link Đăng ký -->
-                <div class="text-center">
+                <!-- Link Đăng ký & Đổi mật khẩu -->
+                <div class="text-center mb-2">
                     <span class="text-muted small">Chưa có tài khoản?</span>
                     <a href="MainController?action=RegisterPage" class="text-decoration-none small text-gradient" style="font-weight: 600;">Đăng ký ngay</a>
+                </div>
+                <div class="text-center">
+                    <a href="changePassword.jsp" class="text-decoration-none small text-gradient" style="font-weight: 600;">Quên / Đổi mật khẩu?</a>
                 </div>
             </form>
         </div>

@@ -29,13 +29,13 @@ public class LoginController extends HttpServlet {
 
         // Băm mật khẩu nhập vào để so sánh với mật khẩu băm lưu trong DB
         String hashedInput = PasswordUtils.hashPassword(password);
-        return user.getPassword().equals(hashedInput);
+        return user.getPassword().trim().equals(hashedInput);
     }
 
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         request.setCharacterEncoding("UTF-8");
-        
+
         String username = request.getParameter("txtUsername");
         String password = request.getParameter("txtPassword");
 

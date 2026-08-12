@@ -20,62 +20,17 @@
     <link href="../assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container-fluid">
-        <div class="row">
-            
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-3">
-                <div class="text-center my-3">
-                    <h5 class="text-gradient">FPT Club & Event</h5>
-                    <p class="text-muted small">Quản trị viên</p>
-                </div>
-                <hr class="text-muted">
-                <ul class="nav flex-column gap-2">
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminDashboard">
-                            Tổng quan
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminListCategories">
-                            Quản lý Danh mục
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminListClubs">
-                            Quản lý Câu lạc bộ
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminListEvents">
-                            Quản lý Sự kiện
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminListAnnouncements">
-                            Quản lý Thông báo
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="AdminController?action=AdminListRegistrations">
-                            Phê duyệt Đăng ký
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="AdminController?action=AdminListUsers">
-                            Quản lý Người dùng
-                        </a>
-                    </li>
-                    <li class="nav-item mt-4">
-                        <a class="nav-link text-danger" href="../MainController?action=Logout">
-                            Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+    <!-- Top Header -->
+    <jsp:include page="../includes/header.jsp" />
 
-            <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <jsp:include page="../includes/admin_sidebar.jsp">
+            <jsp:param name="activePage" value="users" />
+        </jsp:include>
+        
+        <!-- Main Content -->
+        <div class="main-content">
                 
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary">
                     <h1 class="h2 text-gradient">Quản lý Người dùng hệ thống</h1>
@@ -160,7 +115,6 @@
                     </div>
                 </div>
 
-            </main>
         </div>
     </div>
 

@@ -14,7 +14,7 @@
     <div class="container animate-fade-in" style="max-width: 520px;">
         
         <div class="text-center mb-4">
-            <h2 class="text-gradient d-inline-block">FPT Club & Event</h2>
+            <h2 class="text-gradient d-inline-block">HoaMai Event & Club</h2>
             <p class="text-muted small">Tạo tài khoản mới gia nhập cộng đồng câu lạc bộ</p>
         </div>
 

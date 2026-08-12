@@ -21,47 +21,17 @@
     <link href="../assets/css/style.css" rel="stylesheet">
 </head>
 <body>
-    <div class="container-fluid">
-        <div class="row">
-            
-            <!-- Sidebar -->
-            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-3">
-                <div class="text-center my-3">
-                    <h5 class="text-gradient">FPT Club & Event</h5>
-                    <p class="text-muted small">Thành viên</p>
-                </div>
-                <hr class="text-muted">
-                <ul class="nav flex-column gap-2">
-                    <li class="nav-item">
-                        <a class="nav-link" href="UserController?action=UserDashboard">
-                            Trang chủ
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="UserController?action=UserListClubs">
-                            Câu lạc bộ
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="UserController?action=UserListEvents">
-                            Sự kiện
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link active" href="UserController?action=UserRegistrationHistory">
-                            Lịch sử đăng ký
-                        </a>
-                    </li>
-                    <li class="nav-item mt-4">
-                        <a class="nav-link text-danger" href="../MainController?action=Logout">
-                            Đăng xuất
-                        </a>
-                    </li>
-                </ul>
-            </nav>
+    <!-- Top Header -->
+    <jsp:include page="../includes/header.jsp" />
 
-            <!-- Main Content -->
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+    <div class="layout-wrapper">
+        <!-- Sidebar -->
+        <jsp:include page="../includes/user_sidebar.jsp">
+            <jsp:param name="activePage" value="history" />
+        </jsp:include>
+        
+        <!-- Main Content -->
+        <div class="main-content">
                 
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary">
                     <h1 class="h2 text-gradient">Lịch sử đăng ký tham gia sự kiện</h1>
@@ -127,7 +97,6 @@
                     </div>
                 </div>
 
-            </main>
         </div>
     </div>
 

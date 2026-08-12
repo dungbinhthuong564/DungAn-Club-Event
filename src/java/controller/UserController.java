@@ -16,6 +16,8 @@ import model.event.EventDTO;
 import model.registration.RegistrationDAO;
 import model.registration.RegistrationDTO;
 import model.user.UserDTO;
+import model.notification.NotificationDAO;
+import model.notification.NotificationDTO;
 
 public class UserController extends HttpServlet {
 
@@ -23,6 +25,7 @@ public class UserController extends HttpServlet {
     private EventDAO eventDAO;
     private AnnouncementDAO announcementDAO;
     private RegistrationDAO registrationDAO;
+    private NotificationDAO notificationDAO;
 
     @Override
     public void init() throws ServletException {
@@ -30,6 +33,7 @@ public class UserController extends HttpServlet {
         eventDAO = new EventDAO();
         announcementDAO = new AnnouncementDAO();
         registrationDAO = new RegistrationDAO();
+        notificationDAO = new NotificationDAO();
     }
 
     private boolean isCsrfValid(HttpServletRequest request) {
@@ -128,6 +132,46 @@ public class UserController extends HttpServlet {
             // Xem lịch sử đăng ký của bản thân
             request.setAttribute("registrationList", registrationDAO.listByUserId(loggedUser.getId()));
             url = "history.jsp";
+            
+        } else if ("UserListNotifications".equalsIgnoreCase(action)) {
+            ArrayList<NotificationDTO> notis = notificationDAO.listByUserId(loggedUser.getId());
+            int total = notis.size();
+            int unread = 0;
+            int read = 0;
+            for (NotificationDTO n : notis) {
+                if (n.isIsRead()) {
+                    read++;
+                } else {
+                    unread++;
+                }
+            }
+            request.setAttribute("notificationList", notis);
+            request.setAttribute("notiTotal", total);
+            request.setAttribute("notiUnread", unread);
+            request.setAttribute("notiRead", read);
+            url = "notifications.jsp";
+
+        } else if ("UserMarkNotificationRead".equalsIgnoreCase(action)) {
+            int notiId = Integer.parseInt(request.getParameter("notiId"));
+            notificationDAO.markAsRead(notiId);
+            response.sendRedirect("UserController?action=UserListNotifications");
+            return;
+
+        } else if ("UserMarkAllNotificationsRead".equalsIgnoreCase(action)) {
+            notificationDAO.markAllAsRead(loggedUser.getId());
+            response.sendRedirect("UserController?action=UserListNotifications");
+            return;
+
+        } else if ("UserDeleteNotification".equalsIgnoreCase(action)) {
+            int notiId = Integer.parseInt(request.getParameter("notiId"));
+            notificationDAO.delete(notiId);
+            response.sendRedirect("UserController?action=UserListNotifications");
+            return;
+
+        } else if ("UserDeleteAllNotifications".equalsIgnoreCase(action)) {
+            notificationDAO.deleteAll(loggedUser.getId());
+            response.sendRedirect("UserController?action=UserListNotifications");
+            return;
         }
 
         request.getRequestDispatcher(url).forward(request, response);
