@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    container_name: clubevent_web
+    ports:
+      - "8080:8080"
+    environment:
+      # Kết nối đến SQL Server đang chạy trên máy Host của bạn
+      - DB_HOST=host.docker.internal
+      - DB_USER=SA
+      - DB_PASSWORD=12345
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always

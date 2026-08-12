@@ -1,0 +1,369 @@
+package controller;
+
+import java.io.IOException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import model.announcement.AnnouncementDAO;
+import model.announcement.AnnouncementDTO;
+import model.category.CategoryDAO;
+import model.category.CategoryDTO;
+import model.club.ClubDAO;
+import model.club.ClubDTO;
+import model.event.EventDAO;
+import model.event.EventDTO;
+import model.registration.RegistrationDAO;
+import model.registration.RegistrationDTO;
+import model.user.UserDAO;
+import model.user.UserDTO;
+
+public class AdminController extends HttpServlet {
+
+    private ClubDAO clubDAO;
+    private EventDAO eventDAO;
+    private CategoryDAO categoryDAO;
+    private AnnouncementDAO announcementDAO;
+    private RegistrationDAO registrationDAO;
+    private UserDAO userDAO;
+
+    @Override
+    public void init() throws ServletException {
+        clubDAO = new ClubDAO();
+        eventDAO = new EventDAO();
+        categoryDAO = new CategoryDAO();
+        announcementDAO = new AnnouncementDAO();
+        registrationDAO = new RegistrationDAO();
+        userDAO = new UserDAO();
+    }
+
+    private boolean isCsrfValid(HttpServletRequest request) {
+        String sessionToken = (String) request.getSession().getAttribute("csrfToken");
+        String requestToken = request.getParameter("csrfToken");
+        return sessionToken != null && sessionToken.equals(requestToken);
+    }
+
+    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        String action = request.getParameter("action");
+        String url = "dashboard.jsp";
+
+        if (action == null || "AdminDashboard".equalsIgnoreCase(action)) {
+            // Tải dữ liệu thống kê cho Dashboard
+            ArrayList<ClubDTO> clubs = clubDAO.listAll();
+            ArrayList<EventDTO> events = eventDAO.listAll();
+            ArrayList<UserDTO> users = userDAO.listAll();
+            ArrayList<RegistrationDTO> regs = registrationDAO.listAll();
+
+            int pendingRegs = 0;
+            for (RegistrationDTO r : regs) {
+                if ("Pending".equalsIgnoreCase(r.getStatus())) {
+                    pendingRegs++;
+                }
+            }
+
+            request.setAttribute("totalClubs", clubs.size());
+            request.setAttribute("totalEvents", events.size());
+            request.setAttribute("totalUsers", users.size());
+            request.setAttribute("pendingRegistrations", pendingRegs);
+            url = "dashboard.jsp";
+            
+        } else if ("AdminListClubs".equalsIgnoreCase(action)) {
+            request.setAttribute("clubList", clubDAO.listAll());
+            request.setAttribute("categoryList", categoryDAO.listAll());
+            url = "clubs.jsp";
+            
+        } else if ("AdminAddClub".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String clubId = request.getParameter("txtClubId").trim();
+            String clubName = request.getParameter("txtClubName").trim();
+            String description = request.getParameter("txtDescription").trim();
+            String categoryId = request.getParameter("txtCategoryId");
+            boolean status = request.getParameter("txtStatus") != null;
+
+            ClubDTO club = new ClubDTO(clubId, clubName, description, categoryId, null, status);
+            clubDAO.add(club);
+            response.sendRedirect("AdminController?action=AdminListClubs");
+            return;
+            
+        } else if ("AdminUpdateClub".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String clubId = request.getParameter("txtClubId").trim();
+            String clubName = request.getParameter("txtClubName").trim();
+            String description = request.getParameter("txtDescription").trim();
+            String categoryId = request.getParameter("txtCategoryId");
+            boolean status = request.getParameter("txtStatus") != null;
+
+            ClubDTO club = new ClubDTO(clubId, clubName, description, categoryId, null, status);
+            clubDAO.update(club);
+            response.sendRedirect("AdminController?action=AdminListClubs");
+            return;
+            
+        } else if ("AdminDeleteClub".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String clubId = request.getParameter("clubId");
+            ClubDTO club = new ClubDTO();
+            club.setClubId(clubId);
+            clubDAO.remove(club);
+            response.sendRedirect("AdminController?action=AdminListClubs");
+            return;
+
+        } else if ("AdminListEvents".equalsIgnoreCase(action)) {
+            request.setAttribute("eventList", eventDAO.listAll());
+            request.setAttribute("clubList", clubDAO.listAll());
+            url = "events.jsp";
+            
+        } else if ("AdminAddEvent".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String eventId = request.getParameter("txtEventId").trim();
+            String clubId = request.getParameter("txtClubId");
+            String title = request.getParameter("txtTitle").trim();
+            String description = request.getParameter("txtDescription").trim();
+            String location = request.getParameter("txtLocation").trim();
+            String dateStr = request.getParameter("txtEventDate"); // Dạng yyyy-MM-ddThh:mm
+            boolean status = request.getParameter("txtStatus") != null;
+
+            Timestamp eventDate = null;
+            if (dateStr != null && !dateStr.isEmpty()) {
+                // Chuyển đổi định dạng datetime-local của html5
+                dateStr = dateStr.replace("T", " ") + ":00";
+                eventDate = Timestamp.valueOf(dateStr);
+            }
+
+            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
+            eventDAO.add(event);
+            response.sendRedirect("AdminController?action=AdminListEvents");
+            return;
+            
+        } else if ("AdminUpdateEvent".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String eventId = request.getParameter("txtEventId").trim();
+            String clubId = request.getParameter("txtClubId");
+            String title = request.getParameter("txtTitle").trim();
+            String description = request.getParameter("txtDescription").trim();
+            String location = request.getParameter("txtLocation").trim();
+            String dateStr = request.getParameter("txtEventDate");
+            boolean status = request.getParameter("txtStatus") != null;
+
+            Timestamp eventDate = null;
+            if (dateStr != null && !dateStr.isEmpty()) {
+                if (dateStr.contains("T")) {
+                    dateStr = dateStr.replace("T", " ") + ":00";
+                }
+                eventDate = Timestamp.valueOf(dateStr);
+            }
+
+            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
+            eventDAO.update(event);
+            response.sendRedirect("AdminController?action=AdminListEvents");
+            return;
+            
+        } else if ("AdminDeleteEvent".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String eventId = request.getParameter("eventId");
+            EventDTO event = new EventDTO();
+            event.setEventId(eventId);
+            eventDAO.remove(event);
+            response.sendRedirect("AdminController?action=AdminListEvents");
+            return;
+
+        } else if ("AdminListCategories".equalsIgnoreCase(action)) {
+            request.setAttribute("categoryList", categoryDAO.listAll());
+            url = "categories.jsp";
+            
+        } else if ("AdminAddCategory".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String categoryId = request.getParameter("txtCategoryId").trim();
+            String name = request.getParameter("txtName").trim();
+            CategoryDTO category = new CategoryDTO(categoryId, name);
+            categoryDAO.add(category);
+            response.sendRedirect("AdminController?action=AdminListCategories");
+            return;
+            
+        } else if ("AdminUpdateCategory".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String categoryId = request.getParameter("txtCategoryId").trim();
+            String name = request.getParameter("txtName").trim();
+            CategoryDTO category = new CategoryDTO(categoryId, name);
+            categoryDAO.update(category);
+            response.sendRedirect("AdminController?action=AdminListCategories");
+            return;
+            
+        } else if ("AdminDeleteCategory".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String categoryId = request.getParameter("categoryId");
+            CategoryDTO category = new CategoryDTO();
+            category.setCategoryId(categoryId);
+            categoryDAO.remove(category);
+            response.sendRedirect("AdminController?action=AdminListCategories");
+            return;
+
+        } else if ("AdminListAnnouncements".equalsIgnoreCase(action)) {
+            request.setAttribute("announcementList", announcementDAO.listAll());
+            request.setAttribute("clubList", clubDAO.listAll());
+            url = "announcements.jsp";
+            
+        } else if ("AdminAddAnnouncement".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String announcementId = request.getParameter("txtAnnouncementId").trim();
+            String clubId = request.getParameter("txtClubId");
+            String title = request.getParameter("txtTitle").trim();
+            String content = request.getParameter("txtContent").trim();
+
+            AnnouncementDTO ann = new AnnouncementDTO(announcementId, clubId, title, content, null);
+            announcementDAO.add(ann);
+            response.sendRedirect("AdminController?action=AdminListAnnouncements");
+            return;
+            
+        } else if ("AdminUpdateAnnouncement".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String announcementId = request.getParameter("txtAnnouncementId").trim();
+            String clubId = request.getParameter("txtClubId");
+            String title = request.getParameter("txtTitle").trim();
+            String content = request.getParameter("txtContent").trim();
+
+            AnnouncementDTO ann = new AnnouncementDTO(announcementId, clubId, title, content, null);
+            announcementDAO.update(ann);
+            response.sendRedirect("AdminController?action=AdminListAnnouncements");
+            return;
+            
+        } else if ("AdminDeleteAnnouncement".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String announcementId = request.getParameter("announcementId");
+            AnnouncementDTO ann = new AnnouncementDTO();
+            ann.setAnnouncementId(announcementId);
+            announcementDAO.remove(ann);
+            response.sendRedirect("AdminController?action=AdminListAnnouncements");
+            return;
+
+        } else if ("AdminListRegistrations".equalsIgnoreCase(action)) {
+            request.setAttribute("registrationList", registrationDAO.listAll());
+            url = "registrations.jsp";
+            
+        } else if ("AdminApproveRegistration".equalsIgnoreCase(action)) {
+            int registrationId = Integer.parseInt(request.getParameter("registrationId"));
+            RegistrationDTO reg = registrationDAO.searchByID(registrationId);
+            if (reg != null) {
+                reg.setStatus("Approved");
+                registrationDAO.update(reg);
+            }
+            response.sendRedirect("AdminController?action=AdminListRegistrations");
+            return;
+            
+        } else if ("AdminRejectRegistration".equalsIgnoreCase(action)) {
+            int registrationId = Integer.parseInt(request.getParameter("registrationId"));
+            RegistrationDTO reg = registrationDAO.searchByID(registrationId);
+            if (reg != null) {
+                reg.setStatus("Rejected");
+                registrationDAO.update(reg);
+            }
+            response.sendRedirect("AdminController?action=AdminListRegistrations");
+            return;
+
+        } else if ("AdminListUsers".equalsIgnoreCase(action)) {
+            request.setAttribute("userList", userDAO.listAll());
+            url = "users.jsp";
+            
+        } else if ("AdminAddUser".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String id = request.getParameter("txtId").trim();
+            String username = request.getParameter("txtUsername").trim();
+            String password = request.getParameter("txtPassword");
+            String fullname = request.getParameter("txtFullname").trim();
+            String email = request.getParameter("txtEmail").trim();
+            String role = request.getParameter("txtRole");
+            boolean status = request.getParameter("txtStatus") != null;
+
+            UserDTO user = new UserDTO(id, username, password, fullname, email, role, status);
+            userDAO.add(user);
+            response.sendRedirect("AdminController?action=AdminListUsers");
+            return;
+            
+        } else if ("AdminUpdateUser".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String id = request.getParameter("txtId").trim();
+            String username = request.getParameter("txtUsername").trim();
+            String password = request.getParameter("txtPassword"); // Để trống nếu không thay đổi
+            String fullname = request.getParameter("txtFullname").trim();
+            String email = request.getParameter("txtEmail").trim();
+            String role = request.getParameter("txtRole");
+            boolean status = request.getParameter("txtStatus") != null;
+
+            UserDTO user = new UserDTO(id, username, password, fullname, email, role, status);
+            userDAO.update(user);
+            response.sendRedirect("AdminController?action=AdminListUsers");
+            return;
+            
+        } else if ("AdminDeleteUser".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String id = request.getParameter("userId");
+            UserDTO user = new UserDTO();
+            user.setId(id);
+            userDAO.remove(user);
+            response.sendRedirect("AdminController?action=AdminListUsers");
+            return;
+        }
+
+        request.getRequestDispatcher(url).forward(request, response);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processRequest(request, response);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        processRequest(request, response);
+    }
+}
