@@ -12,8 +12,8 @@
 %>
 <header class="top-navbar">
     <div class="brand-section">
-        <div class="brand-logo-icon">HM</div>
-        <h5 class="text-gradient mb-0" style="font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif;">HoaMai Event & Club</h5>
+        <img src="${pageContext.request.contextPath}/assets/images/logo.jpg" alt="Logo" class="brand-logo-img" style="width: 36px; height: 36px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--border-color, #1f2937);">
+        <h5 class="text-gradient mb-0" style="font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.4rem;">HoaMai Event & Club</h5>
     </div>
     
     <div class="user-profile-section">
@@ -31,10 +31,8 @@
         </button>
         
         <div class="avatar-wrapper">
-            <div class="d-flex align-items-center justify-content-center" style="width: 28px; height: 28px; border-radius: 50%; background: var(--theme-accent-gradient) !important; color: #030712 !important; font-size: 0.75rem; font-weight: 800;">
-                <%= headerUsername.substring(0, Math.min(2, headerUsername.length())).toUpperCase() %>
-            </div>
-            <span class="text-white small font-weight-bold d-none d-md-inline" style="font-family: 'Plus Jakarta Sans', sans-serif;"><%= headerUsername %></span>
+            <img src="${pageContext.request.contextPath}/assets/images/default_avatar.jpg" alt="Avatar" class="avatar-img" style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--theme-accent, #0ea5e9);">
+            <span class="text-white d-none d-md-inline" style="font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.05rem; font-weight: 700;"><%= headerUsername %></span>
         </div>
     </div>
 </header>

@@ -11,4 +11,7 @@ services:
       - DB_PASSWORD=12345
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    volumes:
+      - ./build/web:/usr/local/tomcat/webapps/ROOT
     restart: always
+
