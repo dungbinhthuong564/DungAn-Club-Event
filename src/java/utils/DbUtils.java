@@ -24,7 +24,7 @@ public class DbUtils {
         Connection conn = null;
         Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
         
-        // Đọc cấu hình từ biến môi trường (phục vụ Docker), nếu không có sẽ lấy mặc định
+        // Đọc cấu hình từ biến môi trường, nếu không có sẽ dùng cấu hình mặc định (localhost)
         String host = System.getenv("DB_HOST");
         if (host == null || host.trim().isEmpty()) {
             host = "localhost";

@@ -21,12 +21,13 @@
         })();
     </script>
 </head>
-<body class="d-flex align-items-center justify-content-center py-5">
+<body class="d-flex align-items-center justify-content-center py-5 login-page">
     <div class="container animate-fade-in" style="max-width: 480px;">
         
         <!-- Logo / Brand Title -->
         <div class="text-center mb-4">
-            <h2 class="text-gradient d-inline-block">HoaMai Event & Club</h2>
+            <img src="assets/images/logo.jpg" alt="Logo" class="login-logo mb-3">
+            <h2 class="text-gradient d-block mb-1">HoaMai Event & Club</h2>
             <p class="text-muted small">Hệ thống Quản lý Câu lạc bộ & Sự kiện nội bộ</p>
         </div>
 
@@ -110,3 +111,5 @@
     </script>
 </body>
 </html>
+
+

@@ -1,4 +1,4 @@
-package model.user;
+package model;
 
 public class UserDTO {
     private String id;
@@ -78,3 +78,4 @@ public class UserDTO {
         this.status = status;
     }
 }
+

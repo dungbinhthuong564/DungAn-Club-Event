@@ -1,4 +1,4 @@
-package model.registration;
+package model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import model.IDAO;
+
 import utils.DbUtils;
 
 public class RegistrationDAO implements IDAO<RegistrationDTO, Integer> {
@@ -163,3 +163,4 @@ public class RegistrationDAO implements IDAO<RegistrationDTO, Integer> {
         return false;
     }
 }
+

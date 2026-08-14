@@ -1,7 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <%
     UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     if (user == null) {
@@ -51,6 +51,7 @@
                                     <th>Câu lạc bộ</th>
                                     <th>Thời gian diễn ra</th>
                                     <th>Địa điểm</th>
+                                    <th>Tham gia / Tối đa</th>
                                     <th>Trạng thái</th>
                                     <th class="text-end">Hành động</th>
                                 </tr>
@@ -66,19 +67,25 @@
                                                 <td class="text-muted"><fmt:formatDate value="${event.eventDate}" pattern="dd/MM/yyyy HH:mm"/></td>
                                                 <td class="text-muted">${event.location}</td>
                                                 <td>
+                                                    <span class="badge bg-secondary">${event.joinedCount} / ${event.maxParticipants}</span>
+                                                </td>
+                                                <td>
                                                     <c:choose>
-                                                        <c:when test="${event.status}">
-                                                            <span class="badge-status badge-approved">Sắp diễn ra</span>
+                                                        <c:when test="${event.realTimeStatus == 'Đã hủy'}">
+                                                            <span class="badge-status badge-rejected">Đã hủy</span>
+                                                        </c:when>
+                                                        <c:when test="${event.realTimeStatus == 'Đã diễn ra'}">
+                                                            <span class="badge-status bg-secondary text-white" style="padding: 6px 12px; border-radius: 20px;">Đã diễn ra</span>
                                                         </c:when>
                                                         <c:otherwise>
-                                                            <span class="badge-status badge-rejected">Đã hủy</span>
+                                                            <span class="badge-status badge-approved">Sắp diễn ra</span>
                                                         </c:otherwise>
                                                     </c:choose>
                                                 </td>
                                                 <td class="text-end">
                                                     <!-- Ta truyền ngày dưới dạng String để JS parse dễ dàng -->
                                                     <button type="button" class="btn btn-secondary btn-sm me-2" 
-                                                            onclick="editEvent('${event.eventId}', '${event.clubId}', '${event.title}', '${event.description}', '${event.location}', '${event.eventDate}', ${event.status})">
+                                                            onclick="editEvent('${event.eventId}', '${event.clubId}', '${event.title}', '${event.description}', '${event.location}', '${event.eventDate}', ${event.status}, ${event.maxParticipants})">
                                                         Sửa
                                                     </button>
                                                     <a href="AdminController?action=AdminDeleteEvent&eventId=${event.eventId}&csrfToken=${sessionScope.csrfToken}" 
@@ -140,11 +147,15 @@
                             <label for="txtLocation" class="form-label text-muted small">Địa điểm tổ chức</label>
                             <input type="text" class="form-control" id="txtLocation" name="txtLocation" placeholder="Ví dụ: Phòng 202 Alpha" required>
                         </div>
-                        <div class="mb-3">
-                            <label for="txtEventDate" class="form-label text-muted small">Thời gian diễn ra</label>
-                            <input type="datetime-local" class="form-control" id="txtEventDate" name="txtEventDate" required>
-                        </div>
-                        <div class="form-check form-switch mb-3">
+                         <div class="mb-3">
+                             <label for="txtEventDate" class="form-label text-muted small">Thời gian diễn ra</label>
+                             <input type="datetime-local" class="form-control" id="txtEventDate" name="txtEventDate" required>
+                         </div>
+                         <div class="mb-3">
+                             <label for="txtMaxParticipants" class="form-label text-muted small">Số lượng yêu cầu (Tối đa)</label>
+                             <input type="number" class="form-control" id="txtMaxParticipants" name="txtMaxParticipants" placeholder="Ví dụ: 50" min="1" required>
+                         </div>
+                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="txtStatus" name="txtStatus" checked>
                             <label class="form-check-label text-muted small" for="txtStatus">Trạng thái Kích hoạt (Sắp diễn ra)</label>
                         </div>
@@ -194,11 +205,15 @@
                             <label for="editLocation" class="form-label text-muted small">Địa điểm tổ chức</label>
                             <input type="text" class="form-control" id="editLocation" name="txtLocation" required>
                         </div>
-                        <div class="mb-3">
-                            <label for="editEventDate" class="form-label text-muted small">Thời gian diễn ra</label>
-                            <input type="datetime-local" class="form-control" id="editEventDate" name="txtEventDate" required>
-                        </div>
-                        <div class="form-check form-switch mb-3">
+                         <div class="mb-3">
+                             <label for="editEventDate" class="form-label text-muted small">Thời gian diễn ra</label>
+                             <input type="datetime-local" class="form-control" id="editEventDate" name="txtEventDate" required>
+                         </div>
+                         <div class="mb-3">
+                             <label for="editMaxParticipants" class="form-label text-muted small">Số lượng yêu cầu (Tối đa)</label>
+                             <input type="number" class="form-control" id="editMaxParticipants" name="txtMaxParticipants" min="1" required>
+                         </div>
+                         <div class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" id="editStatus" name="txtStatus">
                             <label class="form-check-label text-muted small" for="editStatus">Trạng thái Kích hoạt (Sắp diễn ra)</label>
                         </div>
@@ -228,18 +243,34 @@
             return '';
         }
 
-        function editEvent(id, clubId, title, desc, loc, dateStr, status) {
-            document.getElementById('editEventId').value = id;
-            document.getElementById('editClubId').value = clubId;
-            document.getElementById('editTitle').value = title;
-            document.getElementById('editDescription').value = desc;
-            document.getElementById('editLocation').value = loc;
-            document.getElementById('editEventDate').value = formatDatetimeLocal(dateStr);
-            document.getElementById('editStatus').checked = status;
+         function editEvent(id, clubId, title, desc, loc, dateStr, status, maxParticipants) {
+             document.getElementById('editEventId').value = id;
+             document.getElementById('editClubId').value = clubId;
+             document.getElementById('editTitle').value = title;
+             document.getElementById('editDescription').value = desc;
+             document.getElementById('editLocation').value = loc;
+             document.getElementById('editEventDate').value = formatDatetimeLocal(dateStr);
+             document.getElementById('editStatus').checked = status;
+             document.getElementById('editMaxParticipants').value = maxParticipants;
 
-            var editModal = new bootstrap.Modal(document.getElementById('editEventModal'));
-            editModal.show();
-        }
+             var editModal = new bootstrap.Modal(document.getElementById('editEventModal'));
+             editModal.show();
+         }
+
+        // Tự động mở bộ chọn ngày giờ khi click vào bất kỳ đâu trên ô nhập liệu
+        document.querySelectorAll('input[type="datetime-local"]').forEach(function(input) {
+            input.addEventListener('click', function() {
+                if (typeof this.showPicker === 'function') {
+                    try {
+                        this.showPicker();
+                    } catch (e) {
+                        console.error('showPicker failed:', e);
+                    }
+                }
+            });
+        });
     </script>
 </body>
 </html>
+
+

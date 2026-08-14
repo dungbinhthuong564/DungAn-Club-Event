@@ -1,6 +1,6 @@
 <%@page pageEncoding="UTF-8"%>
-<%@page import="model.user.UserDTO"%>
-<%@page import="model.notification.NotificationDAO"%>
+<%@page import="model.UserDTO"%>
+<%@page import="model.NotificationDAO"%>
 <%
     String activePage = request.getParameter("activePage");
     UserDTO sidebarUser = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
@@ -88,3 +88,5 @@
         </a>
     </div>
 </nav>
+
+

@@ -1,4 +1,4 @@
-package model.event;
+package model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import model.IDAO;
+
 import utils.DbUtils;
 
 public class EventDAO implements IDAO<EventDTO, String> {
@@ -14,7 +14,7 @@ public class EventDAO implements IDAO<EventDTO, String> {
     @Override
     public boolean add(EventDTO t) {
         if (t == null) return false;
-        String sql = "INSERT INTO Event (eventId, clubId, title, description, location, eventDate, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Event (eventId, clubId, title, description, location, eventDate, status, maxParticipants) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DbUtils.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, t.getEventId());
@@ -24,6 +24,7 @@ public class EventDAO implements IDAO<EventDTO, String> {
             ps.setString(5, t.getLocation());
             ps.setTimestamp(6, t.getEventDate());
             ps.setBoolean(7, t.isStatus());
+            ps.setInt(8, t.getMaxParticipants());
             return ps.executeUpdate() > 0;
         } catch (ClassNotFoundException | SQLException e) {
             e.printStackTrace();
@@ -48,7 +49,7 @@ public class EventDAO implements IDAO<EventDTO, String> {
     @Override
     public boolean update(EventDTO t) {
         if (t == null || t.getEventId() == null) return false;
-        String sql = "UPDATE Event SET clubId = ?, title = ?, description = ?, location = ?, eventDate = ?, status = ? WHERE eventId = ?";
+        String sql = "UPDATE Event SET clubId = ?, title = ?, description = ?, location = ?, eventDate = ?, status = ?, maxParticipants = ? WHERE eventId = ?";
         try (Connection conn = DbUtils.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, t.getClubId());
@@ -57,7 +58,8 @@ public class EventDAO implements IDAO<EventDTO, String> {
             ps.setString(4, t.getLocation());
             ps.setTimestamp(5, t.getEventDate());
             ps.setBoolean(6, t.isStatus());
-            ps.setString(7, t.getEventId());
+            ps.setInt(7, t.getMaxParticipants());
+            ps.setString(8, t.getEventId());
             return ps.executeUpdate() > 0;
         } catch (ClassNotFoundException | SQLException e) {
             e.printStackTrace();
@@ -68,7 +70,9 @@ public class EventDAO implements IDAO<EventDTO, String> {
     @Override
     public ArrayList<EventDTO> listAll() {
         ArrayList<EventDTO> list = new ArrayList<>();
-        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName " +
+        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName, e.maxParticipants, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status = 'Approved') AS joinedCount, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status != 'Rejected') AS registeredCount " +
                      "FROM Event e " +
                      "LEFT JOIN Club c ON e.clubId = c.clubId";
         try (Connection conn = DbUtils.getConnection();
@@ -82,8 +86,11 @@ public class EventDAO implements IDAO<EventDTO, String> {
                         rs.getString("description"),
                         rs.getString("location"),
                         rs.getTimestamp("eventDate"),
-                        rs.getBoolean("status")
+                        rs.getBoolean("status"),
+                        rs.getInt("maxParticipants")
                 );
+                event.setJoinedCount(rs.getInt("joinedCount"));
+                event.setRegisteredCount(rs.getInt("registeredCount"));
                 event.setClubName(rs.getString("clubName"));
                 list.add(event);
             }
@@ -96,7 +103,9 @@ public class EventDAO implements IDAO<EventDTO, String> {
     @Override
     public EventDTO searchByID(String id) {
         if (id == null) return null;
-        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName " +
+        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName, e.maxParticipants, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status = 'Approved') AS joinedCount, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status != 'Rejected') AS registeredCount " +
                      "FROM Event e " +
                      "LEFT JOIN Club c ON e.clubId = c.clubId " +
                      "WHERE e.eventId = ?";
@@ -112,8 +121,11 @@ public class EventDAO implements IDAO<EventDTO, String> {
                             rs.getString("description"),
                             rs.getString("location"),
                             rs.getTimestamp("eventDate"),
-                            rs.getBoolean("status")
+                            rs.getBoolean("status"),
+                            rs.getInt("maxParticipants")
                     );
+                    event.setJoinedCount(rs.getInt("joinedCount"));
+                    event.setRegisteredCount(rs.getInt("registeredCount"));
                     event.setClubName(rs.getString("clubName"));
                     return event;
                 }
@@ -126,7 +138,9 @@ public class EventDAO implements IDAO<EventDTO, String> {
 
     public ArrayList<EventDTO> listActiveEvents() {
         ArrayList<EventDTO> list = new ArrayList<>();
-        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName " +
+        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName, e.maxParticipants, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status = 'Approved') AS joinedCount, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status != 'Rejected') AS registeredCount " +
                      "FROM Event e " +
                      "LEFT JOIN Club c ON e.clubId = c.clubId " +
                      "WHERE e.status = 1 AND c.status = 1";
@@ -141,8 +155,11 @@ public class EventDAO implements IDAO<EventDTO, String> {
                         rs.getString("description"),
                         rs.getString("location"),
                         rs.getTimestamp("eventDate"),
-                        rs.getBoolean("status")
+                        rs.getBoolean("status"),
+                        rs.getInt("maxParticipants")
                 );
+                event.setJoinedCount(rs.getInt("joinedCount"));
+                event.setRegisteredCount(rs.getInt("registeredCount"));
                 event.setClubName(rs.getString("clubName"));
                 list.add(event);
             }
@@ -152,3 +169,4 @@ public class EventDAO implements IDAO<EventDTO, String> {
         return list;
     }
 }
+

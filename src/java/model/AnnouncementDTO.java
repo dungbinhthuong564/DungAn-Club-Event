@@ -1,4 +1,4 @@
-package model.announcement;
+package model;
 
 import java.sql.Timestamp;
 
@@ -69,3 +69,4 @@ public class AnnouncementDTO {
         this.clubName = clubName;
     }
 }
+

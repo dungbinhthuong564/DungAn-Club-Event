@@ -1,4 +1,4 @@
-package model.notification;
+package model;
 
 import java.sql.Timestamp;
 
@@ -77,3 +77,4 @@ public class NotificationDTO {
         this.createdDate = createdDate;
     }
 }
+

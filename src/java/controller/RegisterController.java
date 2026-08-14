@@ -5,8 +5,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import model.user.UserDAO;
-import model.user.UserDTO;
+import model.UserDAO;
+import model.UserDTO;
 import utils.PasswordUtils;
 
 public class RegisterController extends HttpServlet {
@@ -92,3 +92,4 @@ public class RegisterController extends HttpServlet {
         processRequest(request, response);
     }
 }
+

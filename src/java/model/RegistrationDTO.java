@@ -1,4 +1,4 @@
-package model.registration;
+package model;
 
 import java.sql.Timestamp;
 
@@ -78,3 +78,4 @@ public class RegistrationDTO {
         this.eventTitle = eventTitle;
     }
 }
+

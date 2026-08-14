@@ -1,11 +1,11 @@
-package model.category;
+package model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import model.IDAO;
+
 import utils.DbUtils;
 
 public class CategoryDAO implements IDAO<CategoryDTO, String> {
@@ -94,3 +94,4 @@ public class CategoryDAO implements IDAO<CategoryDTO, String> {
         return null;
     }
 }
+

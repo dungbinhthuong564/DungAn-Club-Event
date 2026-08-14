@@ -7,20 +7,21 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import model.announcement.AnnouncementDAO;
-import model.announcement.AnnouncementDTO;
-import model.category.CategoryDAO;
-import model.category.CategoryDTO;
-import model.club.ClubDAO;
-import model.club.ClubDTO;
-import model.event.EventDAO;
-import model.event.EventDTO;
-import model.registration.RegistrationDAO;
-import model.registration.RegistrationDTO;
-import model.user.UserDAO;
-import model.user.UserDTO;
-import model.notification.NotificationDAO;
-import model.notification.NotificationDTO;
+import javax.servlet.http.HttpSession;
+import model.AnnouncementDAO;
+import model.AnnouncementDTO;
+import model.CategoryDAO;
+import model.CategoryDTO;
+import model.ClubDAO;
+import model.ClubDTO;
+import model.EventDAO;
+import model.EventDTO;
+import model.RegistrationDAO;
+import model.RegistrationDTO;
+import model.UserDAO;
+import model.UserDTO;
+import model.NotificationDAO;
+import model.NotificationDTO;
 
 public class AdminController extends HttpServlet {
 
@@ -141,6 +142,10 @@ public class AdminController extends HttpServlet {
             String location = request.getParameter("txtLocation").trim();
             String dateStr = request.getParameter("txtEventDate"); // Dạng yyyy-MM-ddThh:mm
             boolean status = request.getParameter("txtStatus") != null;
+            int maxParticipants = 0;
+            try {
+                maxParticipants = Integer.parseInt(request.getParameter("txtMaxParticipants"));
+            } catch (Exception e) {}
 
             Timestamp eventDate = null;
             if (dateStr != null && !dateStr.isEmpty()) {
@@ -149,7 +154,7 @@ public class AdminController extends HttpServlet {
                 eventDate = Timestamp.valueOf(dateStr);
             }
 
-            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
+            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status, maxParticipants);
             boolean success = eventDAO.add(event);
             if (success) {
                 ArrayList<UserDTO> allUsers = userDAO.listAll();
@@ -178,6 +183,10 @@ public class AdminController extends HttpServlet {
             String location = request.getParameter("txtLocation").trim();
             String dateStr = request.getParameter("txtEventDate");
             boolean status = request.getParameter("txtStatus") != null;
+            int maxParticipants = 0;
+            try {
+                maxParticipants = Integer.parseInt(request.getParameter("txtMaxParticipants"));
+            } catch (Exception e) {}
 
             Timestamp eventDate = null;
             if (dateStr != null && !dateStr.isEmpty()) {
@@ -187,7 +196,7 @@ public class AdminController extends HttpServlet {
                 eventDate = Timestamp.valueOf(dateStr);
             }
 
-            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status);
+            EventDTO event = new EventDTO(eventId, clubId, title, description, location, eventDate, status, maxParticipants);
             boolean success = eventDAO.update(event);
             if (success) {
                 ArrayList<RegistrationDTO> allRegs = registrationDAO.listAll();
@@ -311,16 +320,30 @@ public class AdminController extends HttpServlet {
             int registrationId = Integer.parseInt(request.getParameter("registrationId"));
             RegistrationDTO reg = registrationDAO.searchByID(registrationId);
             if (reg != null) {
-                reg.setStatus("Approved");
-                boolean success = registrationDAO.update(reg);
-                if (success) {
-                    EventDTO ev = eventDAO.searchByID(reg.getEventId());
-                    String evTitle = (ev != null) ? ev.getTitle() : "sự kiện";
-                    notificationDAO.add(new NotificationDTO(
-                        reg.getUserId(),
-                        "Đăng ký Sự kiện được Phê duyệt",
-                        "Yêu cầu tham gia sự kiện '" + evTitle + "' của bạn đã được ban tổ chức PHÊ DUYỆT thành công!"
-                    ));
+                HttpSession session = request.getSession();
+                EventDTO ev = eventDAO.searchByID(reg.getEventId());
+                if (ev == null) {
+                    session.setAttribute("errorMessage", "Sự kiện không tồn tại!");
+                } else if (!ev.isStatus()) {
+                    session.setAttribute("errorMessage", "Sự kiện đã bị hủy, không thể phê duyệt!");
+                } else if ("Đã diễn ra".equals(ev.getRealTimeStatus())) {
+                    session.setAttribute("errorMessage", "Sự kiện đã diễn ra, không thể phê duyệt!");
+                } else if (ev.getMaxParticipants() > 0 && ev.getJoinedCount() >= ev.getMaxParticipants()) {
+                    session.setAttribute("errorMessage", "Sự kiện đã đạt số lượng người tham gia tối đa!");
+                } else {
+                    reg.setStatus("Approved");
+                    boolean success = registrationDAO.update(reg);
+                    if (success) {
+                        session.setAttribute("successMessage", "Phê duyệt đăng ký tham gia sự kiện thành công!");
+                        String evTitle = ev.getTitle();
+                        notificationDAO.add(new NotificationDTO(
+                            reg.getUserId(),
+                            "Đăng ký Sự kiện được Phê duyệt",
+                            "Yêu cầu tham gia sự kiện '" + evTitle + "' của bạn đã được ban tổ chức PHÊ DUYỆT thành công!"
+                        ));
+                    } else {
+                        session.setAttribute("errorMessage", "Phê duyệt thất bại do lỗi hệ thống.");
+                    }
                 }
             }
             response.sendRedirect("AdminController?action=AdminListRegistrations");
@@ -413,3 +436,4 @@ public class AdminController extends HttpServlet {
         processRequest(request, response);
     }
 }
+

@@ -1,11 +1,11 @@
-package model.club;
+package model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import model.IDAO;
+
 import utils.DbUtils;
 
 public class ClubDAO implements IDAO<ClubDTO, String> {
@@ -145,3 +145,4 @@ public class ClubDAO implements IDAO<ClubDTO, String> {
         return list;
     }
 }
+

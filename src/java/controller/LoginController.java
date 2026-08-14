@@ -7,8 +7,8 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import model.user.UserDAO;
-import model.user.UserDTO;
+import model.UserDAO;
+import model.UserDTO;
 import utils.PasswordUtils;
 
 public class LoginController extends HttpServlet {

@@ -1,5 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <%
     UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     if (user == null) {
@@ -150,3 +150,5 @@
     </script>
 </body>
 </html>
+
+

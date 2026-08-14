@@ -17,3 +17,4 @@ public interface IDAO<T, K> {
     public ArrayList<T> listAll();
     public T searchByID(K id);
 }
+

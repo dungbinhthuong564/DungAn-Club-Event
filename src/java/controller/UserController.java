@@ -8,16 +8,16 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import model.announcement.AnnouncementDAO;
-import model.club.ClubDAO;
-import model.club.ClubDTO;
-import model.event.EventDAO;
-import model.event.EventDTO;
-import model.registration.RegistrationDAO;
-import model.registration.RegistrationDTO;
-import model.user.UserDTO;
-import model.notification.NotificationDAO;
-import model.notification.NotificationDTO;
+import model.AnnouncementDAO;
+import model.ClubDAO;
+import model.ClubDTO;
+import model.EventDAO;
+import model.EventDTO;
+import model.RegistrationDAO;
+import model.RegistrationDTO;
+import model.UserDTO;
+import model.NotificationDAO;
+import model.NotificationDTO;
 
 public class UserController extends HttpServlet {
 
@@ -105,22 +105,33 @@ public class UserController extends HttpServlet {
             }
             String eventId = request.getParameter("eventId");
 
-            // Kiểm tra xem đã đăng ký sự kiện này chưa
-            boolean isRegistered = registrationDAO.checkRegistrationExists(loggedUser.getId(), eventId);
-            if (isRegistered) {
-                request.setAttribute("errorMessage", "Bạn đã đăng ký tham gia sự kiện này trước đó rồi!");
+            EventDTO event = eventDAO.searchByID(eventId);
+            if (event == null) {
+                request.setAttribute("errorMessage", "Sự kiện không tồn tại!");
+            } else if (!event.isStatus()) {
+                request.setAttribute("errorMessage", "Sự kiện này đã bị hủy, không thể đăng ký!");
+            } else if ("Đã diễn ra".equals(event.getRealTimeStatus())) {
+                request.setAttribute("errorMessage", "Sự kiện này đã diễn ra, không thể đăng ký!");
+            } else if (event.getMaxParticipants() > 0 && event.getRegisteredCount() >= event.getMaxParticipants()) {
+                request.setAttribute("errorMessage", "Sự kiện này đã đạt số lượng đăng ký tối đa (bao gồm các đơn đang chờ duyệt và đã duyệt)!");
             } else {
-                RegistrationDTO reg = new RegistrationDTO();
-                reg.setUserId(loggedUser.getId());
-                reg.setEventId(eventId);
-                reg.setRegisterDate(new Timestamp(System.currentTimeMillis()));
-                reg.setStatus("Pending"); // Mặc định là chờ phê duyệt
-                
-                boolean success = registrationDAO.add(reg);
-                if (success) {
-                    request.setAttribute("successMessage", "Gửi yêu cầu đăng ký tham gia sự kiện thành công! Vui lòng đợi Ban tổ chức phê duyệt.");
+                // Kiểm tra xem đã đăng ký sự kiện này chưa
+                boolean isRegistered = registrationDAO.checkRegistrationExists(loggedUser.getId(), eventId);
+                if (isRegistered) {
+                    request.setAttribute("errorMessage", "Bạn đã đăng ký tham gia sự kiện này trước đó rồi!");
                 } else {
-                    request.setAttribute("errorMessage", "Đăng ký thất bại! Lỗi hệ thống cơ sở dữ liệu.");
+                    RegistrationDTO reg = new RegistrationDTO();
+                    reg.setUserId(loggedUser.getId());
+                    reg.setEventId(eventId);
+                    reg.setRegisterDate(new Timestamp(System.currentTimeMillis()));
+                    reg.setStatus("Pending"); // Mặc định là chờ phê duyệt
+                    
+                    boolean success = registrationDAO.add(reg);
+                    if (success) {
+                        request.setAttribute("successMessage", "Gửi yêu cầu đăng ký tham gia sự kiện thành công! Vui lòng đợi Ban tổ chức phê duyệt.");
+                    } else {
+                        request.setAttribute("errorMessage", "Đăng ký thất bại! Lỗi hệ thống cơ sở dữ liệu.");
+                    }
                 }
             }
             
@@ -189,3 +200,4 @@ public class UserController extends HttpServlet {
         processRequest(request, response);
     }
 }
+

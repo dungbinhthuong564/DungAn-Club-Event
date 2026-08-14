@@ -60,6 +60,7 @@ CREATE TABLE Event (
     location NVARCHAR(200),
     eventDate DATETIME NOT NULL,
     status BIT NOT NULL DEFAULT 1, -- 1: Sắp diễn ra, 0: Đã hủy
+    maxParticipants INT NOT NULL DEFAULT 0,
     CONSTRAINT FK_Event_Club FOREIGN KEY (clubId) 
         REFERENCES Club(clubId) ON DELETE CASCADE
 );
@@ -121,10 +122,10 @@ INSERT INTO [User] (id, username, password, fullname, email, role, status) VALUE
 GO
 
 -- 4. Chèn sự kiện (Event)
-INSERT INTO Event (eventId, clubId, title, description, location, eventDate, status) VALUES
-('EV001', 'CLUB01', N'Workshop Java Web JSP/Servlet', N'Hướng dẫn xây dựng ứng dụng web cơ bản theo mô hình MVC-V2.', N'Phòng 202 - Tòa nhà Alpha', '2026-09-15 14:00:00', 1),
-('EV002', 'CLUB02', N'Giải bóng đá Tứ Hùng FPT', N'Giải bóng đá giao lưu giữa các khóa sinh viên.', N'Sân bóng đá nhân tạo', '2026-09-20 08:00:00', 1),
-('EV003', 'CLUB03', N'Đêm nhạc acoustic Mùa Thu', N'Đêm giao lưu âm nhạc guitar cùng những tình khúc mùa thu.', N'Hội trường Beta', '2026-10-05 18:30:00', 1);
+INSERT INTO Event (eventId, clubId, title, description, location, eventDate, status, maxParticipants) VALUES
+('EV001', 'CLUB01', N'Workshop Java Web JSP/Servlet', N'Hướng dẫn xây dựng ứng dụng web cơ bản theo mô hình MVC-V2.', N'Phòng 202 - Tòa nhà Alpha', '2026-09-15 14:00:00', 1, 50),
+('EV002', 'CLUB02', N'Giải bóng đá Tứ Hùng FPT', N'Giải bóng đá giao lưu giữa các khóa sinh viên.', N'Sân bóng đá nhân tạo', '2026-09-20 08:00:00', 1, 100),
+('EV003', 'CLUB03', N'Đêm nhạc acoustic Mùa Thu', N'Đêm giao lưu âm nhạc guitar cùng những tình khúc mùa thu.', N'Hội trường Beta', '2026-10-05 18:30:00', 1, 30);
 GO
 
 -- 5. Chèn đăng ký (Registration)

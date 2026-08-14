@@ -1,5 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -9,10 +9,29 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link href="${pageContext.request.contextPath}/assets/css/style.css" rel="stylesheet">
+    <!-- Dynamic Theme Customizer Script -->
+    <script>
+        (function() {
+            let themeColor = localStorage.getItem('theme-color');
+            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
+                themeColor = '#0ea5e9';
+            }
+            document.documentElement.style.setProperty('--theme-accent', themeColor);
+            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
+        })();
+    </script>
 </head>
-<body class="d-flex align-items-center justify-content-center py-5">
+<body class="d-flex align-items-center justify-content-center py-5 login-page">
     <div class="container text-center animate-fade-in" style="max-width: 500px;">
+        
+        <!-- Logo / Brand Title -->
+        <div class="text-center mb-4">
+            <img src="${pageContext.request.contextPath}/assets/images/logo.jpg" alt="Logo" class="login-logo mb-3">
+            <h2 class="text-gradient d-block mb-1">HoaMai Event & Club</h2>
+            <p class="text-muted small">Hệ thống Quản lý Câu lạc bộ & Sự kiện nội bộ</p>
+        </div>
+
         <div class="custom-card p-5">
             
             <!-- Warning Icon -->
@@ -34,16 +53,16 @@
                 if (loggedUser != null) {
                     if ("Admin".equalsIgnoreCase(loggedUser.getRole())) {
             %>
-                        <a href="MainController?action=AdminDashboard" class="btn btn-primary w-100">Quay về Dashboard Admin</a>
+                        <a href="${pageContext.request.contextPath}/MainController?action=AdminDashboard" class="btn btn-primary w-100">Quay về Dashboard Admin</a>
             <%
                     } else {
             %>
-                        <a href="MainController?action=UserDashboard" class="btn btn-primary w-100">Quay về Dashboard Thành viên</a>
+                        <a href="${pageContext.request.contextPath}/MainController?action=UserDashboard" class="btn btn-primary w-100">Quay về Dashboard Thành viên</a>
             <%
                     }
                 } else {
             %>
-                    <a href="login.jsp" class="btn btn-primary w-100">Quay về trang Đăng nhập</a>
+                    <a href="${pageContext.request.contextPath}/login.jsp" class="btn btn-primary w-100">Quay về trang Đăng nhập</a>
             <%
                 }
             %>
@@ -54,3 +73,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
+

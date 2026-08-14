@@ -1,4 +1,4 @@
-package model.category;
+package model;
 
 public class CategoryDTO {
     private String categoryId;
@@ -28,3 +28,4 @@ public class CategoryDTO {
         this.name = name;
     }
 }
+

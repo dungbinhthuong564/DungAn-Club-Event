@@ -1,4 +1,4 @@
-package model.club;
+package model;
 
 import java.sql.Date;
 
@@ -79,3 +79,4 @@ public class ClubDTO {
         this.categoryName = categoryName;
     }
 }
+

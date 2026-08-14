@@ -1,7 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <%
     UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     if (user == null) {
@@ -59,20 +59,44 @@
                                                 <div class="mb-1">
                                                     <strong>Thời gian:</strong> <fmt:formatDate value="${event.eventDate}" pattern="dd/MM/yyyy HH:mm"/>
                                                 </div>
-                                                <div>
+                                                <div class="mb-1">
                                                     <strong>Địa điểm:</strong> ${event.location}
+                                                </div>
+                                                <div>
+                                                    <strong>Số lượng tham gia:</strong> 
+                                                    <c:choose>
+                                                        <c:when test="${event.maxParticipants > 0}">
+                                                            <span class="badge bg-secondary">${event.joinedCount} / ${event.maxParticipants}</span>
+                                                            <c:if test="${event.registeredCount > event.joinedCount}">
+                                                                <span class="text-muted small ms-1">(${event.registeredCount - event.joinedCount} đang chờ duyệt)</span>
+                                                            </c:if>
+                                                        </c:when>
+                                                        <c:otherwise>
+                                                            <span class="badge bg-success">Không giới hạn</span>
+                                                        </c:otherwise>
+                                                    </c:choose>
                                                 </div>
                                             </div>
                                         </div>
                                         
                                         <!-- Form Đăng ký có chứa CSRF Token -->
                                         <div class="border-top border-secondary pt-3 mt-auto">
-                                            <form action="UserController" method="POST">
-                                                <input type="hidden" name="action" value="UserRegisterEvent"/>
-                                                <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
-                                                <input type="hidden" name="eventId" value="${event.eventId}"/>
-                                                <button type="submit" class="btn btn-primary w-100 py-2">Đăng ký tham gia</button>
-                                            </form>
+                                            <c:choose>
+                                                <c:when test="${event.realTimeStatus == 'Đã diễn ra'}">
+                                                    <button type="button" class="btn btn-secondary w-100 py-2" disabled style="background-color: var(--border-color); border-color: var(--border-color); color: var(--text-muted);">Sự kiện đã diễn ra</button>
+                                                </c:when>
+                                                <c:when test="${event.maxParticipants > 0 && event.registeredCount >= event.maxParticipants}">
+                                                    <button type="button" class="btn btn-secondary w-100 py-2" disabled style="background-color: var(--border-color); border-color: var(--border-color); color: var(--text-muted);">Đầy (đang chờ duyệt/đã duyệt đủ)</button>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <form action="UserController" method="POST">
+                                                        <input type="hidden" name="action" value="UserRegisterEvent"/>
+                                                        <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
+                                                        <input type="hidden" name="eventId" value="${event.eventId}"/>
+                                                        <button type="submit" class="btn btn-primary w-100 py-2">Đăng ký tham gia</button>
+                                                    </form>
+                                                </c:otherwise>
+                                            </c:choose>
                                         </div>
                                     </div>
                                 </div>
@@ -93,3 +117,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
+

@@ -1,4 +1,4 @@
-package model.announcement;
+package model;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -6,7 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
-import model.IDAO;
+
 import utils.DbUtils;
 
 public class AnnouncementDAO implements IDAO<AnnouncementDTO, String> {
@@ -145,3 +145,4 @@ public class AnnouncementDAO implements IDAO<AnnouncementDTO, String> {
         return list;
     }
 }
+

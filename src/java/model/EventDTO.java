@@ -1,4 +1,4 @@
-package model.event;
+package model;
 
 import java.sql.Timestamp;
 
@@ -11,6 +11,9 @@ public class EventDTO {
     private Timestamp eventDate;
     private boolean status;
     private String clubName;
+    private int maxParticipants;
+    private int joinedCount;
+    private int registeredCount;
 
     public EventDTO() {
     }
@@ -23,6 +26,17 @@ public class EventDTO {
         this.location = location;
         this.eventDate = eventDate;
         this.status = status;
+    }
+
+    public EventDTO(String eventId, String clubId, String title, String description, String location, Timestamp eventDate, boolean status, int maxParticipants) {
+        this.eventId = eventId;
+        this.clubId = clubId;
+        this.title = title;
+        this.description = description;
+        this.location = location;
+        this.eventDate = eventDate;
+        this.status = status;
+        this.maxParticipants = maxParticipants;
     }
 
     public String getEventId() {
@@ -88,4 +102,39 @@ public class EventDTO {
     public void setClubName(String clubName) {
         this.clubName = clubName;
     }
+
+    public int getMaxParticipants() {
+        return maxParticipants;
+    }
+
+    public void setMaxParticipants(int maxParticipants) {
+        this.maxParticipants = maxParticipants;
+    }
+
+    public int getJoinedCount() {
+        return joinedCount;
+    }
+
+    public void setJoinedCount(int joinedCount) {
+        this.joinedCount = joinedCount;
+    }
+
+    public int getRegisteredCount() {
+        return registeredCount;
+    }
+
+    public void setRegisteredCount(int registeredCount) {
+        this.registeredCount = registeredCount;
+    }
+
+    public String getRealTimeStatus() {
+        if (!this.status) {
+            return "Đã hủy";
+        }
+        if (this.eventDate != null && this.eventDate.before(new java.util.Date())) {
+            return "Đã diễn ra";
+        }
+        return "Sắp diễn ra";
+    }
 }
+

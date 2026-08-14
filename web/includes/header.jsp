@@ -1,6 +1,6 @@
 <%@page pageEncoding="UTF-8"%>
-<%@page import="model.user.UserDTO"%>
-<%@page import="model.notification.NotificationDAO"%>
+<%@page import="model.UserDTO"%>
+<%@page import="model.NotificationDAO"%>
 <%
     UserDTO headerUser = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     String headerUsername = (headerUser != null) ? headerUser.getFullname() : "Khách";
@@ -48,3 +48,5 @@
         document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
     })();
 </script>
+
+

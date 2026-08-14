@@ -1,5 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <%
     UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     if (user == null) {
@@ -93,3 +93,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
+

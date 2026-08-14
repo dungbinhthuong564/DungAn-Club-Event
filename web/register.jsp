@@ -9,12 +9,24 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="assets/css/style.css" rel="stylesheet">
+    <!-- Dynamic Theme Customizer Script -->
+    <script>
+        (function() {
+            let themeColor = localStorage.getItem('theme-color');
+            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
+                themeColor = '#0ea5e9';
+            }
+            document.documentElement.style.setProperty('--theme-accent', themeColor);
+            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
+        })();
+    </script>
 </head>
-<body class="d-flex align-items-center justify-content-center py-5">
+<body class="d-flex align-items-center justify-content-center py-5 login-page">
     <div class="container animate-fade-in" style="max-width: 520px;">
         
         <div class="text-center mb-4">
-            <h2 class="text-gradient d-inline-block">HoaMai Event & Club</h2>
+            <img src="assets/images/logo.jpg" alt="Logo" class="login-logo mb-3">
+            <h2 class="text-gradient d-block mb-1">HoaMai Event & Club</h2>
             <p class="text-muted small">Tạo tài khoản mới gia nhập cộng đồng câu lạc bộ</p>
         </div>
 
@@ -161,3 +173,5 @@
     </script>
 </body>
 </html>
+
+

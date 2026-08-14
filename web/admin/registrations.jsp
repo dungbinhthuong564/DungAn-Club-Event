@@ -1,7 +1,7 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<%@page import="model.user.UserDTO"%>
+<%@page import="model.UserDTO"%>
 <%
     UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
     if (user == null) {
@@ -37,6 +37,20 @@
                     <h1 class="h2 text-gradient">Phê duyệt Đăng ký tham gia Sự kiện</h1>
                     <div class="text-muted small">Xem xét các yêu cầu từ thành viên</div>
                 </div>
+
+                <!-- Thông báo phê duyệt thành công / thất bại -->
+                <c:if test="${not empty sessionScope.successMessage}">
+                    <div class="alert alert-success border-0 rounded-3 mb-4 py-3 text-center" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">
+                        ${sessionScope.successMessage}
+                    </div>
+                    <c:remove var="successMessage" scope="session" />
+                </c:if>
+                <c:if test="${not empty sessionScope.errorMessage}">
+                    <div class="alert alert-danger border-0 rounded-3 mb-4 py-3 text-center" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                        ${sessionScope.errorMessage}
+                    </div>
+                    <c:remove var="errorMessage" scope="session" />
+                </c:if>
 
                 <!-- Bảng danh sách đăng ký sự kiện -->
                 <div class="custom-card p-4 animate-fade-in">
@@ -112,3 +126,5 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
+
