@@ -16,6 +16,7 @@ import model.EventDTO;
 import model.RegistrationDAO;
 import model.RegistrationDTO;
 import model.UserDTO;
+import model.UserDAO;
 import model.NotificationDAO;
 import model.NotificationDTO;
 
@@ -26,6 +27,7 @@ public class UserController extends HttpServlet {
     private AnnouncementDAO announcementDAO;
     private RegistrationDAO registrationDAO;
     private NotificationDAO notificationDAO;
+    private UserDAO userDAO;
 
     @Override
     public void init() throws ServletException {
@@ -34,6 +36,7 @@ public class UserController extends HttpServlet {
         announcementDAO = new AnnouncementDAO();
         registrationDAO = new RegistrationDAO();
         notificationDAO = new NotificationDAO();
+        userDAO = new UserDAO();
     }
 
     private boolean isCsrfValid(HttpServletRequest request) {
@@ -183,6 +186,109 @@ public class UserController extends HttpServlet {
             notificationDAO.deleteAll(loggedUser.getId());
             response.sendRedirect("UserController?action=UserListNotifications");
             return;
+        } else if ("UserUpdateProfile".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String fullname = request.getParameter("fullname");
+            String email = request.getParameter("email");
+
+            if (fullname == null || fullname.trim().isEmpty()) {
+                request.setAttribute("errorMessage", "Họ và tên không được để trống!");
+                url = "profile.jsp";
+            } else if (email == null || email.trim().isEmpty() || !email.contains("@")) {
+                request.setAttribute("errorMessage", "Email không hợp lệ!");
+                url = "profile.jsp";
+            } else {
+                fullname = fullname.trim();
+                email = email.trim();
+                
+                boolean emailExists = userDAO.checkEmailExists(email, loggedUser.getId());
+                if (emailExists) {
+                    request.setAttribute("errorMessage", "Email này đã được sử dụng bởi tài khoản khác!");
+                    url = "profile.jsp";
+                } else {
+                    UserDTO updatedUser = new UserDTO(
+                        loggedUser.getId(),
+                        loggedUser.getUsername(),
+                        null,
+                        fullname,
+                        email,
+                        loggedUser.getRole(),
+                        loggedUser.isStatus()
+                    );
+                    boolean success = userDAO.update(updatedUser);
+                    if (success) {
+                        loggedUser.setFullname(fullname);
+                        loggedUser.setEmail(email);
+                        session.setAttribute("loggedUser", loggedUser);
+                        request.setAttribute("successMessage", "Cập nhật thông tin cá nhân thành công!");
+                    } else {
+                        request.setAttribute("errorMessage", "Cập nhật thất bại! Lỗi hệ thống cơ sở dữ liệu.");
+                    }
+                    url = "profile.jsp";
+                }
+            }
+        } else if ("UserEventDetails".equalsIgnoreCase(action)) {
+            String eventId = request.getParameter("eventId");
+            EventDTO event = eventDAO.searchByID(eventId);
+            if (event == null) {
+                request.setAttribute("errorMessage", "Sự kiện không tồn tại!");
+                url = "UserController?action=UserListEvents";
+            } else {
+                boolean isRegistered = registrationDAO.checkRegistrationExists(loggedUser.getId(), eventId);
+                request.setAttribute("event", event);
+                request.setAttribute("isRegistered", isRegistered);
+                url = "event_detail.jsp";
+            }
+        } else if ("UserGlobalSearch".equalsIgnoreCase(action)) {
+            String query = request.getParameter("query");
+            if (query != null) {
+                query = query.trim();
+            }
+            ArrayList<ClubDTO> searchClubs = clubDAO.searchClubs(query);
+            ArrayList<EventDTO> searchEvents = eventDAO.searchEvents(query);
+            request.setAttribute("searchQuery", query);
+            request.setAttribute("searchClubs", searchClubs);
+            request.setAttribute("searchEvents", searchEvents);
+            url = "search_results.jsp";
+        } else if ("UserSearchAutocomplete".equalsIgnoreCase(action)) {
+            String query = request.getParameter("query");
+            if (query != null) {
+                query = query.trim();
+            }
+            ArrayList<ClubDTO> searchClubs = clubDAO.searchClubs(query);
+            ArrayList<EventDTO> searchEvents = eventDAO.searchEvents(query);
+
+            StringBuilder json = new StringBuilder("[");
+            int total = 0;
+            for (ClubDTO c : searchClubs) {
+                if (total > 0) json.append(",");
+                json.append("{");
+                json.append("\"title\":\"").append(escapeJson(c.getClubName())).append("\",");
+                json.append("\"type\":\"Club\",");
+                json.append("\"url\":\"").append(request.getContextPath()).append("/user/UserController?action=UserViewAnnouncements&clubId=").append(c.getClubId()).append("\"");
+                json.append("}");
+                total++;
+                if (total >= 10) break;
+            }
+            for (EventDTO e : searchEvents) {
+                if (total >= 10) break;
+                if (total > 0) json.append(",");
+                json.append("{");
+                json.append("\"title\":\"").append(escapeJson(e.getTitle())).append("\",");
+                json.append("\"type\":\"Event\",");
+                json.append("\"url\":\"").append(request.getContextPath()).append("/user/UserController?action=UserEventDetails&eventId=").append(e.getEventId()).append("\"");
+                json.append("}");
+                total++;
+            }
+            json.append("]");
+
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(json.toString());
+            return;
         }
 
         request.getRequestDispatcher(url).forward(request, response);
@@ -198,6 +304,17 @@ public class UserController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         processRequest(request, response);
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\b", "\\b")
+                    .replace("\f", "\\f")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
     }
 }
 

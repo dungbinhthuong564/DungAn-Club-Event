@@ -419,6 +419,66 @@ public class AdminController extends HttpServlet {
             userDAO.remove(user);
             response.sendRedirect("AdminController?action=AdminListUsers");
             return;
+        } else if ("AdminGlobalSearch".equalsIgnoreCase(action)) {
+            String query = request.getParameter("query");
+            if (query != null) {
+                query = query.trim();
+            }
+            ArrayList<ClubDTO> searchClubs = clubDAO.searchClubs(query);
+            ArrayList<EventDTO> searchEvents = eventDAO.searchEvents(query);
+            ArrayList<UserDTO> searchUsers = userDAO.searchUsers(query);
+            request.setAttribute("searchQuery", query);
+            request.setAttribute("searchClubs", searchClubs);
+            request.setAttribute("searchEvents", searchEvents);
+            request.setAttribute("searchUsers", searchUsers);
+            url = "search_results.jsp";
+        } else if ("AdminSearchAutocomplete".equalsIgnoreCase(action)) {
+            String query = request.getParameter("query");
+            if (query != null) {
+                query = query.trim();
+            }
+            ArrayList<ClubDTO> searchClubs = clubDAO.searchClubs(query);
+            ArrayList<EventDTO> searchEvents = eventDAO.searchEvents(query);
+            ArrayList<UserDTO> searchUsers = userDAO.searchUsers(query);
+
+            StringBuilder json = new StringBuilder("[");
+            int total = 0;
+            for (ClubDTO c : searchClubs) {
+                if (total > 0) json.append(",");
+                json.append("{");
+                json.append("\"title\":\"").append(escapeJson(c.getClubName())).append("\",");
+                json.append("\"type\":\"Club\",");
+                json.append("\"url\":\"").append(request.getContextPath()).append("/admin/AdminController?action=AdminListClubs\"");
+                json.append("}");
+                total++;
+                if (total >= 10) break;
+            }
+            for (EventDTO e : searchEvents) {
+                if (total >= 10) break;
+                if (total > 0) json.append(",");
+                json.append("{");
+                json.append("\"title\":\"").append(escapeJson(e.getTitle())).append("\",");
+                json.append("\"type\":\"Event\",");
+                json.append("\"url\":\"").append(request.getContextPath()).append("/admin/AdminController?action=AdminListEvents\"");
+                json.append("}");
+                total++;
+            }
+            for (UserDTO u : searchUsers) {
+                if (total >= 10) break;
+                if (total > 0) json.append(",");
+                json.append("{");
+                json.append("\"title\":\"").append(escapeJson(u.getFullname() + " (" + u.getUsername() + ")")).append("\",");
+                json.append("\"type\":\"User\",");
+                json.append("\"url\":\"").append(request.getContextPath()).append("/admin/AdminController?action=AdminListUsers\"");
+                json.append("}");
+                total++;
+            }
+            json.append("]");
+
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            response.getWriter().write(json.toString());
+            return;
         }
 
         request.getRequestDispatcher(url).forward(request, response);
@@ -434,6 +494,17 @@ public class AdminController extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         processRequest(request, response);
+    }
+
+    private String escapeJson(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\")
+                    .replace("\"", "\\\"")
+                    .replace("\b", "\\b")
+                    .replace("\f", "\\f")
+                    .replace("\n", "\\n")
+                    .replace("\r", "\\r")
+                    .replace("\t", "\\t");
     }
 }
 

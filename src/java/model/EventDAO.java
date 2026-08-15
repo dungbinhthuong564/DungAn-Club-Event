@@ -168,5 +168,43 @@ public class EventDAO implements IDAO<EventDTO, String> {
         }
         return list;
     }
+
+    public ArrayList<EventDTO> searchEvents(String query) {
+        ArrayList<EventDTO> list = new ArrayList<>();
+        if (query == null) return list;
+        String sql = "SELECT e.eventId, e.clubId, e.title, e.description, e.location, e.eventDate, e.status, c.clubName, e.maxParticipants, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status = 'Approved') AS joinedCount, " +
+                     "(SELECT COUNT(*) FROM Registration r WHERE r.eventId = e.eventId AND r.status != 'Rejected') AS registeredCount " +
+                     "FROM Event e " +
+                     "LEFT JOIN Club c ON e.clubId = c.clubId " +
+                     "WHERE e.status = 1 AND c.status = 1 AND (e.title LIKE ? OR e.description LIKE ?)";
+        try (Connection conn = DbUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String likeQuery = "%" + query + "%";
+            ps.setString(1, likeQuery);
+            ps.setString(2, likeQuery);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    EventDTO event = new EventDTO(
+                            rs.getString("eventId"),
+                            rs.getString("clubId"),
+                            rs.getString("title"),
+                            rs.getString("description"),
+                            rs.getString("location"),
+                            rs.getTimestamp("eventDate"),
+                            rs.getBoolean("status"),
+                            rs.getInt("maxParticipants")
+                    );
+                    event.setJoinedCount(rs.getInt("joinedCount"));
+                    event.setRegisteredCount(rs.getInt("registeredCount"));
+                    event.setClubName(rs.getString("clubName"));
+                    list.add(event);
+                }
+            }
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }
 

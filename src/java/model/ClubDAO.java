@@ -144,5 +144,37 @@ public class ClubDAO implements IDAO<ClubDTO, String> {
         }
         return list;
     }
+
+    public ArrayList<ClubDTO> searchClubs(String query) {
+        ArrayList<ClubDTO> list = new ArrayList<>();
+        if (query == null) return list;
+        String sql = "SELECT c.clubId, c.clubName, c.description, c.categoryId, c.createdDate, c.status, cat.name AS categoryName " +
+                     "FROM Club c " +
+                     "LEFT JOIN Category cat ON c.categoryId = cat.categoryId " +
+                     "WHERE c.status = 1 AND (c.clubName LIKE ? OR c.description LIKE ?)";
+        try (Connection conn = DbUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String likeQuery = "%" + query + "%";
+            ps.setString(1, likeQuery);
+            ps.setString(2, likeQuery);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ClubDTO club = new ClubDTO(
+                            rs.getString("clubId"),
+                            rs.getString("clubName"),
+                            rs.getString("description"),
+                            rs.getString("categoryId"),
+                            rs.getDate("createdDate"),
+                            rs.getBoolean("status")
+                    );
+                    club.setCategoryName(rs.getString("categoryName"));
+                    list.add(club);
+                }
+            }
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }
 

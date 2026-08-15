@@ -180,5 +180,53 @@ public class UserDAO implements IDAO<UserDTO, String> {
         }
         return false;
     }
+
+    public boolean checkEmailExists(String email, String userId) {
+        if (email == null || userId == null) return false;
+        String sql = "SELECT COUNT(*) FROM [User] WHERE email = ? AND id != ?";
+        try (Connection conn = DbUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, email);
+            ps.setString(2, userId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public ArrayList<UserDTO> searchUsers(String query) {
+        ArrayList<UserDTO> list = new ArrayList<>();
+        if (query == null) return list;
+        String sql = "SELECT id, username, password, fullname, email, role, status FROM [User] " +
+                     "WHERE fullname LIKE ? OR username LIKE ? OR email LIKE ?";
+        try (Connection conn = DbUtils.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            String likeQuery = "%" + query + "%";
+            ps.setString(1, likeQuery);
+            ps.setString(2, likeQuery);
+            ps.setString(3, likeQuery);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new UserDTO(
+                            rs.getString("id"),
+                            rs.getString("username"),
+                            rs.getString("password"),
+                            rs.getString("fullname"),
+                            rs.getString("email"),
+                            rs.getString("role"),
+                            rs.getBoolean("status")
+                    ));
+                }
+            }
+        } catch (ClassNotFoundException | SQLException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
 }
 
