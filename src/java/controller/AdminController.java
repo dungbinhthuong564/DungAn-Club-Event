@@ -22,6 +22,8 @@ import model.UserDAO;
 import model.UserDTO;
 import model.NotificationDAO;
 import model.NotificationDTO;
+import model.ClubMemberDAO;
+import model.ClubMemberDTO;
 
 public class AdminController extends HttpServlet {
 
@@ -32,6 +34,7 @@ public class AdminController extends HttpServlet {
     private RegistrationDAO registrationDAO;
     private UserDAO userDAO;
     private NotificationDAO notificationDAO;
+    private ClubMemberDAO clubMemberDAO;
 
     @Override
     public void init() throws ServletException {
@@ -42,6 +45,7 @@ public class AdminController extends HttpServlet {
         registrationDAO = new RegistrationDAO();
         userDAO = new UserDAO();
         notificationDAO = new NotificationDAO();
+        clubMemberDAO = new ClubMemberDAO();
     }
 
     private boolean isCsrfValid(HttpServletRequest request) {
@@ -314,6 +318,7 @@ public class AdminController extends HttpServlet {
 
         } else if ("AdminListRegistrations".equalsIgnoreCase(action)) {
             request.setAttribute("registrationList", registrationDAO.listAll());
+            request.setAttribute("clubMemberList", clubMemberDAO.listAll());
             url = "registrations.jsp";
             
         } else if ("AdminApproveRegistration".equalsIgnoreCase(action)) {
@@ -363,6 +368,48 @@ public class AdminController extends HttpServlet {
                         "Đăng ký Sự kiện bị Từ chối",
                         "Rất tiếc, yêu cầu tham gia sự kiện '" + evTitle + "' của bạn đã bị ban tổ chức TỪ CHỐI."
                     ));
+                }
+            }
+            response.sendRedirect("AdminController?action=AdminListRegistrations");
+            return;
+
+        } else if ("AdminApproveClubMember".equalsIgnoreCase(action)) {
+            int memberId = Integer.parseInt(request.getParameter("memberId"));
+            ClubMemberDTO cm = clubMemberDAO.searchByID(memberId);
+            if (cm != null) {
+                HttpSession session = request.getSession();
+                cm.setStatus("Approved");
+                boolean success = clubMemberDAO.update(cm);
+                if (success) {
+                    session.setAttribute("successMessage", "Phê duyệt yêu cầu tham gia Câu lạc bộ thành công!");
+                    notificationDAO.add(new NotificationDTO(
+                        cm.getUserId(),
+                        "Đăng ký Câu lạc bộ được Phê duyệt",
+                        "Yêu cầu gia nhập Câu lạc bộ '" + cm.getClubName() + "' của bạn đã được quản trị viên PHÊ DUYỆT thành công!"
+                    ));
+                } else {
+                    session.setAttribute("errorMessage", "Phê duyệt thất bại do lỗi hệ thống.");
+                }
+            }
+            response.sendRedirect("AdminController?action=AdminListRegistrations");
+            return;
+            
+        } else if ("AdminRejectClubMember".equalsIgnoreCase(action)) {
+            int memberId = Integer.parseInt(request.getParameter("memberId"));
+            ClubMemberDTO cm = clubMemberDAO.searchByID(memberId);
+            if (cm != null) {
+                HttpSession session = request.getSession();
+                cm.setStatus("Rejected");
+                boolean success = clubMemberDAO.update(cm);
+                if (success) {
+                    session.setAttribute("successMessage", "Từ chối yêu cầu tham gia Câu lạc bộ thành công!");
+                    notificationDAO.add(new NotificationDTO(
+                        cm.getUserId(),
+                        "Đăng ký Câu lạc bộ bị Từ chối",
+                        "Rất tiếc, yêu cầu gia nhập Câu lạc bộ '" + cm.getClubName() + "' của bạn đã bị từ chối."
+                    ));
+                } else {
+                    session.setAttribute("errorMessage", "Từ chối thất bại do lỗi hệ thống.");
                 }
             }
             response.sendRedirect("AdminController?action=AdminListRegistrations");

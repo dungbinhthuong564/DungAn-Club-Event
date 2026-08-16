@@ -38,6 +38,18 @@
                     <div class="text-muted small">Khám phá các tổ chức sinh viên</div>
                 </div>
 
+                <!-- Thông báo đăng ký thành công / thất bại -->
+                <c:if test="${not empty successMessage}">
+                    <div class="alert alert-success border-0 rounded-3 mb-4 py-3 text-center animate-fade-in" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">
+                        ${successMessage}
+                    </div>
+                </c:if>
+                <c:if test="${not empty errorMessage}">
+                    <div class="alert alert-danger border-0 rounded-3 mb-4 py-3 text-center animate-fade-in" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                        ${errorMessage}
+                    </div>
+                </c:if>
+
                 <!-- Danh sách Câu lạc bộ dưới dạng Grid Cards -->
                 <div class="row g-4 animate-fade-in">
                     <c:choose>
@@ -54,9 +66,40 @@
                                                 ${club.description}
                                             </p>
                                         </div>
-                                        <div class="border-top border-secondary pt-3 d-flex justify-content-between align-items-center">
-                                            <span class="text-muted small">Ngày tạo: <fmt:formatDate value="${club.createdDate}" pattern="dd/MM/yyyy"/></span>
-                                            <a href="UserController?action=UserViewAnnouncements&clubId=${club.clubId}" class="btn btn-primary btn-sm py-1 px-3">Bảng tin CLB</a>
+                                        
+                                        <!-- Footer hành động với Trạng thái đăng ký thành viên -->
+                                        <div class="border-top border-secondary pt-3 mt-auto">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="text-muted small">Ngày tạo: <fmt:formatDate value="${club.createdDate}" pattern="dd/MM/yyyy"/></span>
+                                                <a href="UserController?action=UserViewAnnouncements&clubId=${club.clubId}" class="btn btn-secondary btn-sm py-1 px-3">Bảng tin CLB</a>
+                                            </div>
+                                            <div class="d-flex flex-column gap-2">
+                                                <c:choose>
+                                                    <c:when test="${club.membershipStatus == 'NotJoined'}">
+                                                        <form action="UserController" method="POST" class="m-0">
+                                                            <input type="hidden" name="action" value="UserJoinClub"/>
+                                                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
+                                                            <input type="hidden" name="clubId" value="${club.clubId}"/>
+                                                            <button type="submit" class="btn btn-primary w-100 py-2">Đăng ký tham gia</button>
+                                                        </form>
+                                                    </c:when>
+                                                    <c:when test="${club.membershipStatus == 'Pending'}">
+                                                        <button type="button" class="btn btn-warning w-100 py-2 text-dark" disabled style="background-color: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #f59e0b !important; opacity: 0.95;">
+                                                            Đang chờ duyệt
+                                                        </button>
+                                                    </c:when>
+                                                    <c:when test="${club.membershipStatus == 'Approved'}">
+                                                        <button type="button" class="btn btn-success w-100 py-2 text-white" disabled style="background-color: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #10b981 !important; opacity: 0.95;">
+                                                            Đã tham gia CLB
+                                                        </button>
+                                                    </c:when>
+                                                    <c:when test="${club.membershipStatus == 'Rejected'}">
+                                                        <button type="button" class="btn btn-danger w-100 py-2 text-white" disabled style="background-color: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #ef4444 !important; opacity: 0.95;">
+                                                            Yêu cầu bị từ chối
+                                                        </button>
+                                                    </c:when>
+                                                </c:choose>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

@@ -10,6 +10,7 @@ public class ClubDTO {
     private Date createdDate;
     private boolean status;
     private String categoryName;
+    private String membershipStatus;
 
     public ClubDTO() {
     }
@@ -77,6 +78,14 @@ public class ClubDTO {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+    }
+
+    public String getMembershipStatus() {
+        return membershipStatus;
+    }
+
+    public void setMembershipStatus(String membershipStatus) {
+        this.membershipStatus = membershipStatus;
     }
 }
 

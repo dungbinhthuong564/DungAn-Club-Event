@@ -76,11 +76,28 @@ CREATE TABLE Registration (
     CONSTRAINT FK_Registration_User FOREIGN KEY (userId) 
         REFERENCES [User](id) ON DELETE CASCADE,
     CONSTRAINT FK_Registration_Event FOREIGN KEY (eventId) 
-        REFERENCES Event(eventId) ON DELETE CASCADE
+        REFERENCES Event(eventId) ON DELETE CASCADE,
+    CONSTRAINT UC_Registration_User_Event UNIQUE (userId, eventId)
 );
 GO
 
--- 6. Bảng Thông báo (Announcement)
+-- 6. Bảng Thành viên Câu lạc bộ (ClubMember)
+CREATE TABLE ClubMember (
+    memberId INT IDENTITY(1,1) PRIMARY KEY,
+    userId VARCHAR(50) NOT NULL,
+    clubId VARCHAR(50) NOT NULL,
+    joinDate DATETIME NOT NULL DEFAULT GETDATE(),
+    roleInClub NVARCHAR(50) NOT NULL DEFAULT N'Thành viên', -- 'Thành viên', 'Trưởng CLB', 'Phó CLB'
+    status VARCHAR(20) NOT NULL DEFAULT 'Approved', -- 'Pending', 'Approved', 'Rejected'
+    CONSTRAINT FK_ClubMember_User FOREIGN KEY (userId) 
+        REFERENCES [User](id) ON DELETE CASCADE,
+    CONSTRAINT FK_ClubMember_Club FOREIGN KEY (clubId) 
+        REFERENCES Club(clubId) ON DELETE CASCADE,
+    CONSTRAINT UC_ClubMember_User_Club UNIQUE (userId, clubId)
+);
+GO
+
+-- 7. Bảng Thông báo (Announcement)
 CREATE TABLE Announcement (
     announcementId VARCHAR(50) PRIMARY KEY,
     clubId VARCHAR(50) NOT NULL,
@@ -135,13 +152,20 @@ INSERT INTO Registration (userId, eventId, registerDate, status) VALUES
 ('US002', 'EV002', '2026-08-11 11:00:00', 'Pending');
 GO
 
--- 6. Chèn thông báo (Announcement)
+-- 6. Chèn thành viên câu lạc bộ (ClubMember)
+INSERT INTO ClubMember (userId, clubId, roleInClub, status) VALUES
+('US002', 'CLUB01', N'Thành viên', 'Approved'),
+('US003', 'CLUB01', N'Thành viên', 'Approved'),
+('US002', 'CLUB02', N'Thành viên', 'Approved');
+GO
+
+-- 7. Chèn thông báo (Announcement)
 INSERT INTO Announcement (announcementId, clubId, title, content, createdDate) VALUES
 ('AN001', 'CLUB01', N'Lịch sinh hoạt định kỳ tháng 8', N'Câu lạc bộ sẽ sinh hoạt định kỳ vào chiều thứ 7 hàng tuần tại phòng 202 Alpha.', '2026-08-01 08:00:00'),
 ('AN002', 'CLUB02', N'Thông báo tuyển thành viên mới', N'CLB Bóng đá tuyển thêm thành viên ở vị trí Thủ môn và Tiền đạo. Đăng ký tại văn phòng CLB.', '2026-08-05 09:00:00');
 GO
 
--- 7. Bảng Thông báo người dùng (Notification)
+-- 8. Bảng Thông báo người dùng (Notification)
 CREATE TABLE Notification (
     notificationId INT IDENTITY(1,1) PRIMARY KEY,
     userId VARCHAR(50) NOT NULL,

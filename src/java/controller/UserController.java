@@ -11,6 +11,8 @@ import javax.servlet.http.HttpSession;
 import model.AnnouncementDAO;
 import model.ClubDAO;
 import model.ClubDTO;
+import model.ClubMemberDAO;
+import model.ClubMemberDTO;
 import model.EventDAO;
 import model.EventDTO;
 import model.RegistrationDAO;
@@ -28,6 +30,7 @@ public class UserController extends HttpServlet {
     private RegistrationDAO registrationDAO;
     private NotificationDAO notificationDAO;
     private UserDAO userDAO;
+    private ClubMemberDAO clubMemberDAO;
 
     @Override
     public void init() throws ServletException {
@@ -37,6 +40,7 @@ public class UserController extends HttpServlet {
         registrationDAO = new RegistrationDAO();
         notificationDAO = new NotificationDAO();
         userDAO = new UserDAO();
+        clubMemberDAO = new ClubMemberDAO();
     }
 
     private boolean isCsrfValid(HttpServletRequest request) {
@@ -83,7 +87,80 @@ public class UserController extends HttpServlet {
 
         } else if ("UserListClubs".equalsIgnoreCase(action)) {
             // Lấy danh sách CLB đang hoạt động
-            request.setAttribute("activeClubs", clubDAO.listActiveClubs());
+            ArrayList<ClubDTO> activeClubs = clubDAO.listActiveClubs();
+            
+            // Lấy thông tin đăng ký CLB của user hiện tại
+            ArrayList<ClubMemberDTO> userMemberships = clubMemberDAO.listByUserId(loggedUser.getId());
+            java.util.HashMap<String, String> statusMap = new java.util.HashMap<>();
+            for (ClubMemberDTO cm : userMemberships) {
+                statusMap.put(cm.getClubId(), cm.getStatus());
+            }
+            
+            for (ClubDTO club : activeClubs) {
+                String status = statusMap.get(club.getClubId());
+                if (status == null) {
+                    club.setMembershipStatus("NotJoined");
+                } else {
+                    club.setMembershipStatus(status);
+                }
+            }
+            
+            request.setAttribute("activeClubs", activeClubs);
+            url = "clubs.jsp";
+
+        } else if ("UserJoinClub".equalsIgnoreCase(action)) {
+            if (!isCsrfValid(request)) {
+                response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF Token");
+                return;
+            }
+            String clubId = request.getParameter("clubId");
+            if (clubId == null || clubId.trim().isEmpty()) {
+                request.setAttribute("errorMessage", "Mã câu lạc bộ không hợp lệ!");
+            } else {
+                clubId = clubId.trim();
+                ClubDTO club = clubDAO.searchByID(clubId);
+                if (club == null) {
+                    request.setAttribute("errorMessage", "Câu lạc bộ không tồn tại!");
+                } else if (!club.isStatus()) {
+                    request.setAttribute("errorMessage", "Câu lạc bộ đã ngừng hoạt động!");
+                } else {
+                    boolean alreadyMember = clubMemberDAO.checkMembershipExists(loggedUser.getId(), clubId);
+                    if (alreadyMember) {
+                        request.setAttribute("errorMessage", "Bạn đã đăng ký tham gia câu lạc bộ này rồi!");
+                    } else {
+                        ClubMemberDTO newMember = new ClubMemberDTO();
+                        newMember.setUserId(loggedUser.getId());
+                        newMember.setClubId(clubId);
+                        newMember.setJoinDate(new Timestamp(System.currentTimeMillis()));
+                        newMember.setRoleInClub("Thành viên");
+                        newMember.setStatus("Pending"); // Yêu cầu chờ duyệt
+                        
+                        boolean success = clubMemberDAO.add(newMember);
+                        if (success) {
+                            request.setAttribute("successMessage", "Gửi yêu cầu đăng ký tham gia câu lạc bộ \"" + club.getClubName() + "\" thành công! Vui lòng đợi Ban quản lý phê duyệt.");
+                        } else {
+                            request.setAttribute("errorMessage", "Đăng ký thất bại! Lỗi hệ thống cơ sở dữ liệu.");
+                        }
+                    }
+                }
+            }
+            
+            // Tải lại danh sách câu lạc bộ với thông tin trạng thái cập nhật
+            ArrayList<ClubDTO> activeClubs = clubDAO.listActiveClubs();
+            ArrayList<ClubMemberDTO> userMemberships = clubMemberDAO.listByUserId(loggedUser.getId());
+            java.util.HashMap<String, String> statusMap = new java.util.HashMap<>();
+            for (ClubMemberDTO cm : userMemberships) {
+                statusMap.put(cm.getClubId(), cm.getStatus());
+            }
+            for (ClubDTO c : activeClubs) {
+                String status = statusMap.get(c.getClubId());
+                if (status == null) {
+                    c.setMembershipStatus("NotJoined");
+                } else {
+                    c.setMembershipStatus(status);
+                }
+            }
+            request.setAttribute("activeClubs", activeClubs);
             url = "clubs.jsp";
 
         } else if ("UserViewAnnouncements".equalsIgnoreCase(action)) {
