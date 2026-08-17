@@ -1,12 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.UserDTO"%>
-<%
-    UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-    if (user == null) {
-        response.sendRedirect("../login.jsp");
-        return;
-    }
-%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:if test="${empty sessionScope.loggedUser}">
+    <c:redirect url="../login.jsp" />
+</c:if>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -32,9 +28,9 @@
                 
                 <!-- Header Top -->
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary">
-                    <h1 class="h2 text-gradient">Xin chào, <%= user.getFullname() %>!</h1>
+                    <h1 class="h2 text-gradient">Xin chào, ${sessionScope.loggedUser.fullname}!</h1>
                     <div class="btn-toolbar mb-2 mb-md-0">
-                        <span class="badge bg-secondary p-2"><%= user.getEmail() %></span>
+                        <span class="badge bg-secondary p-2">${sessionScope.loggedUser.email}</span>
                     </div>
                 </div>
 
@@ -43,25 +39,25 @@
                     <div class="col-md-3">
                         <div class="custom-card p-4 metric-card">
                             <h6 class="text-muted small uppercase">Tổng lượt đăng ký</h6>
-                            <h2 class="mt-2 mb-0"><%= request.getAttribute("myTotalRegs") != null ? request.getAttribute("myTotalRegs") : 0 %></h2>
+                            <h2 class="mt-2 mb-0">${not empty myTotalRegs ? myTotalRegs : 0}</h2>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="custom-card p-4 metric-card success">
                             <h6 class="text-muted small uppercase">Đã được phê duyệt</h6>
-                            <h2 class="mt-2 mb-0 text-success"><%= request.getAttribute("myApprovedRegs") != null ? request.getAttribute("myApprovedRegs") : 0 %></h2>
+                            <h2 class="mt-2 mb-0 text-success">${not empty myApprovedRegs ? myApprovedRegs : 0}</h2>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="custom-card p-4 metric-card warning">
                             <h6 class="text-muted small uppercase">Đang chờ phê duyệt</h6>
-                            <h2 class="mt-2 mb-0 text-warning"><%= request.getAttribute("myPendingRegs") != null ? request.getAttribute("myPendingRegs") : 0 %></h2>
+                            <h2 class="mt-2 mb-0 text-warning">${not empty myPendingRegs ? myPendingRegs : 0}</h2>
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="custom-card p-4 metric-card" style="border-left-color: var(--accent-blue);">
                             <h6 class="text-muted small uppercase">Sự kiện sắp diễn ra</h6>
-                            <h2 class="mt-2 mb-0 text-info"><%= request.getAttribute("upcomingEventsCount") != null ? request.getAttribute("upcomingEventsCount") : 0 %></h2>
+                            <h2 class="mt-2 mb-0 text-info">${not empty upcomingEventsCount ? upcomingEventsCount : 0}</h2>
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -14,10 +15,10 @@
         (function() {
             let themeColor = localStorage.getItem('theme-color');
             if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-                themeColor = '#0ea5e9';
+                themeColor = '#df42b1';
             }
             document.documentElement.style.setProperty('--theme-accent', themeColor);
-            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
+            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(90deg, ${themeColor} 0%, #a012e2 50%, #00f2fe 100%)`);
         })();
     </script>
 </head>
@@ -36,18 +37,18 @@
             <h3 class="mb-4 text-center">Đổi mật khẩu</h3>
 
             <!-- Messages -->
-            <% if (request.getAttribute("errorMessage") != null) { %>
+            <c:if test="${not empty errorMessage}">
                 <div class="alert alert-danger border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.9rem;">
-                    <%= request.getAttribute("errorMessage") %>
+                    ${errorMessage}
                 </div>
-            <% } %>
+            </c:if>
             
             <form action="PasswordController" method="POST" id="changePasswordForm">
                 <!-- Username -->
                 <div class="mb-3">
                     <label for="txtUsername" class="form-label text-muted small">Tên đăng nhập</label>
                     <input type="text" class="form-control" id="txtUsername" name="txtUsername" 
-                           placeholder="Nhập username của bạn" value="<%= request.getAttribute("txtUsername") != null ? request.getAttribute("txtUsername") : "" %>" required>
+                           placeholder="Nhập username của bạn" value="${txtUsername}" required>
                 </div>
 
                 <!-- Old Password -->
@@ -75,8 +76,15 @@
                 <button type="submit" class="btn btn-primary w-100 mb-3">Cập nhật mật khẩu</button>
 
                 <!-- Link to Login -->
-                <div class="text-center">
-                    <a href="login.jsp" class="text-decoration-none small text-gradient" style="font-weight: 600;">Quay lại trang Đăng nhập</a>
+                <div class="text-center mb-3">
+                    <a href="login.jsp" class="text-decoration-none small" style="font-weight: 600; color: var(--theme-accent);">Quay lại trang Đăng nhập</a>
+                </div>
+                <div class="text-center pt-3 border-top border-secondary">
+                    <a href="index.jsp" class="text-decoration-none small text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg> Quay lại Trang chủ
+                    </a>
                 </div>
             </form>
         </div>
@@ -90,10 +98,10 @@
         (function() {
             let themeColor = localStorage.getItem('theme-color');
             if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-                themeColor = '#0ea5e9';
+                themeColor = '#df42b1';
             }
             document.documentElement.style.setProperty('--theme-accent', themeColor);
-            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
+            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(90deg, ${themeColor} 0%, #a012e2 50%, #00f2fe 100%)`);
         })();
     </script>
 </body>

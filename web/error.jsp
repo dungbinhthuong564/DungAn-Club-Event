@@ -1,5 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.UserDTO"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -45,27 +45,24 @@
             <h3 class="mb-3">Có lỗi xảy ra!</h3>
             
             <p class="text-muted mb-4">
-                <%= request.getAttribute("errorMessage") != null ? request.getAttribute("errorMessage") : "Yêu cầu của bạn không hợp lệ hoặc bạn không có đủ quyền hạn để truy cập trang này." %>
+                ${not empty errorMessage ? errorMessage : 'Yêu cầu của bạn không hợp lệ hoặc bạn không có đủ quyền hạn để truy cập trang này.'}
             </p>
 
-            <%
-                UserDTO loggedUser = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-                if (loggedUser != null) {
-                    if ("Admin".equalsIgnoreCase(loggedUser.getRole())) {
-            %>
-                        <a href="${pageContext.request.contextPath}/MainController?action=AdminDashboard" class="btn btn-primary w-100">Quay về Dashboard Admin</a>
-            <%
-                    } else {
-            %>
-                        <a href="${pageContext.request.contextPath}/MainController?action=UserDashboard" class="btn btn-primary w-100">Quay về Dashboard Thành viên</a>
-            <%
-                    }
-                } else {
-            %>
+            <c:choose>
+                <c:when test="${not empty sessionScope.loggedUser}">
+                    <c:choose>
+                        <c:when test="${sessionScope.loggedUser.role == 'Admin'}">
+                            <a href="${pageContext.request.contextPath}/MainController?action=AdminDashboard" class="btn btn-primary w-100">Quay về Dashboard Admin</a>
+                        </c:when>
+                        <c:otherwise>
+                            <a href="${pageContext.request.contextPath}/MainController?action=UserDashboard" class="btn btn-primary w-100">Quay về Dashboard Thành viên</a>
+                        </c:otherwise>
+                    </c:choose>
+                </c:when>
+                <c:otherwise>
                     <a href="${pageContext.request.contextPath}/login.jsp" class="btn btn-primary w-100">Quay về trang Đăng nhập</a>
-            <%
-                }
-            %>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
     

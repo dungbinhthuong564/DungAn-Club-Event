@@ -1,14 +1,9 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<%@page import="model.UserDTO"%>
-<%
-    UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-    if (user == null) {
-        response.sendRedirect("../login.jsp");
-        return;
-    }
-%>
+<c:if test="${empty sessionScope.loggedUser}">
+    <c:redirect url="../login.jsp" />
+</c:if>
 <!DOCTYPE html>
 <html lang="vi">
 <head>

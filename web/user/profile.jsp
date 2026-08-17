@@ -1,12 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.UserDTO"%>
-<%
-    UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-    if (user == null) {
-        response.sendRedirect("../login.jsp");
-        return;
-    }
-%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:if test="${empty sessionScope.loggedUser}">
+    <c:redirect url="../login.jsp" />
+</c:if>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -41,16 +37,16 @@
             </div>
 
             <!-- Messages -->
-            <% if (request.getAttribute("errorMessage") != null) { %>
+            <c:if test="${not empty errorMessage}">
                 <div class="alert alert-danger border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444;">
-                    <%= request.getAttribute("errorMessage") %>
+                    ${errorMessage}
                 </div>
-            <% } %>
-            <% if (request.getAttribute("successMessage") != null) { %>
+            </c:if>
+            <c:if test="${not empty successMessage}">
                 <div class="alert alert-success border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">
-                    <%= request.getAttribute("successMessage") %>
+                    ${successMessage}
                 </div>
-            <% } %>
+            </c:if>
 
             <div class="row g-4 animate-fade-in">
                 <!-- Avatar & Overview Card -->
@@ -59,20 +55,20 @@
                         <div class="position-relative mb-3">
                             <img src="${pageContext.request.contextPath}/assets/images/default_avatar.jpg" alt="Avatar" class="rounded-circle border border-3" style="width: 120px; height: 120px; object-fit: cover; border-color: var(--theme-accent, #0ea5e9) !important;">
                         </div>
-                        <h4 class="text-gradient mb-1" style="font-weight: 750;"><%= user.getFullname() %></h4>
-                        <p class="text-muted small mb-3">@<%= user.getUsername() %></p>
+                        <h4 class="text-gradient mb-1" style="font-weight: 750;">${sessionScope.loggedUser.fullname}</h4>
+                        <p class="text-muted small mb-3">@${sessionScope.loggedUser.username}</p>
                         
                         <div class="w-100 border-top border-secondary pt-3 mt-2 text-start">
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted small">Vai trò:</span>
                                 <span class="badge bg-secondary py-1 px-2 text-muted" style="font-size: 0.8rem;">
-                                    <%= "Admin".equalsIgnoreCase(user.getRole()) ? "Quản trị viên" : "Thành viên" %>
+                                    ${sessionScope.loggedUser.role == 'Admin' ? 'Quản trị viên' : 'Thành viên'}
                                 </span>
                             </div>
                             <div class="d-flex justify-content-between">
                                 <span class="text-muted small">Trạng thái:</span>
                                 <span class="badge bg-success py-1 px-2" style="font-size: 0.8rem; background-color: rgba(16, 185, 129, 0.15) !important; color: #10b981;">
-                                    <%= user.isStatus() ? "Đang hoạt động" : "Bị khóa" %>
+                                    ${sessionScope.loggedUser.status ? 'Đang hoạt động' : 'Bị khóa'}
                                 </span>
                             </div>
                         </div>
@@ -88,21 +84,21 @@
                         <form action="UserController" method="POST">
                             <!-- CSRF Token -->
                             <input type="hidden" name="action" value="UserUpdateProfile">
-                            <input type="hidden" name="csrfToken" value="<%= session.getAttribute("csrfToken") %>">
+                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                             
                             <div class="mb-3">
                                 <label for="txtUsername" class="form-label text-muted small">Tên tài khoản (Không thể thay đổi)</label>
-                                <input type="text" class="form-control" id="txtUsername" value="<%= user.getUsername() %>" style="background-color: rgba(255, 255, 255, 0.02); border-color: var(--border-color); color: var(--text-muted);" readonly disabled>
+                                <input type="text" class="form-control" id="txtUsername" value="${sessionScope.loggedUser.username}" style="background-color: rgba(255, 255, 255, 0.02); border-color: var(--border-color); color: var(--text-muted);" readonly disabled>
                             </div>
                             
                             <div class="mb-3">
                                 <label for="fullname" class="form-label text-muted small">Họ và tên</label>
-                                <input type="text" class="form-control" id="fullname" name="fullname" value="<%= user.getFullname() %>" placeholder="Nhập họ và tên của bạn" required minlength="2" maxlength="100">
+                                <input type="text" class="form-control" id="fullname" name="fullname" value="${sessionScope.loggedUser.fullname}" placeholder="Nhập họ và tên của bạn" required minlength="2" maxlength="100">
                             </div>
                             
                             <div class="mb-4">
                                 <label for="email" class="form-label text-muted small">Email liên hệ</label>
-                                <input type="email" class="form-control" id="email" name="email" value="<%= user.getEmail() %>" placeholder="Nhập email mới" required maxlength="100">
+                                <input type="email" class="form-control" id="email" name="email" value="${sessionScope.loggedUser.email}" placeholder="Nhập email mới" required maxlength="100">
                             </div>
                             
                             <div class="d-flex gap-3">

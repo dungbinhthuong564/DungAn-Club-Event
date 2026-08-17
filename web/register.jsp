@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -34,18 +35,18 @@
             <h3 class="mb-4 text-center">Đăng ký</h3>
 
             <!-- Thông báo lỗi phía Server-side -->
-            <% if (request.getAttribute("errorMessage") != null) { %>
+            <c:if test="${not empty errorMessage}">
                 <div class="alert alert-danger border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.9rem;">
-                    <%= request.getAttribute("errorMessage") %>
+                    ${errorMessage}
                 </div>
-            <% } %>
+            </c:if>
 
             <form action="RegisterController" method="POST" id="registerForm">
                 <!-- Mã số sinh viên (ID) -->
                 <div class="mb-3">
                     <label for="txtId" class="form-label text-muted small">Mã số người dùng (ID/MSSV)</label>
                     <input type="text" class="form-control" id="txtId" name="txtId" 
-                           placeholder="Ví dụ: SE191688" value="<%= request.getAttribute("txtId") != null ? request.getAttribute("txtId") : "" %>" required>
+                           placeholder="Ví dụ: SE191688" value="${txtId}" required>
                     <div class="invalid-feedback" id="idFeedback">Vui lòng điền mã số người dùng!</div>
                 </div>
 
@@ -53,7 +54,7 @@
                 <div class="mb-3">
                     <label for="txtUsername" class="form-label text-muted small">Tên đăng nhập (Username)</label>
                     <input type="text" class="form-control" id="txtUsername" name="txtUsername" 
-                           placeholder="Ít nhất 3 ký tự" value="<%= request.getAttribute("txtUsername") != null ? request.getAttribute("txtUsername") : "" %>" required>
+                           placeholder="Ít nhất 3 ký tự" value="${txtUsername}" required>
                     <div class="invalid-feedback" id="usernameFeedback">Tên đăng nhập không được trống!</div>
                 </div>
 
@@ -61,7 +62,7 @@
                 <div class="mb-3">
                     <label for="txtFullname" class="form-label text-muted small">Họ và tên đầy đủ</label>
                     <input type="text" class="form-control" id="txtFullname" name="txtFullname" 
-                           placeholder="Nhập họ và tên" value="<%= request.getAttribute("txtFullname") != null ? request.getAttribute("txtFullname") : "" %>" required>
+                           placeholder="Nhập họ và tên" value="${txtFullname}" required>
                     <div class="invalid-feedback">Họ tên không được trống!</div>
                 </div>
 
@@ -69,7 +70,7 @@
                 <div class="mb-3">
                     <label for="txtEmail" class="form-label text-muted small">Địa chỉ Email</label>
                     <input type="email" class="form-control" id="txtEmail" name="txtEmail" 
-                           placeholder="username@fpt.edu.vn" value="<%= request.getAttribute("txtEmail") != null ? request.getAttribute("txtEmail") : "" %>" required>
+                           placeholder="username@fpt.edu.vn" value="${txtEmail}" required>
                     <div class="invalid-feedback" id="emailFeedback">Vui lòng nhập định dạng email hợp lệ!</div>
                 </div>
 
@@ -93,9 +94,16 @@
                 <button type="submit" class="btn btn-primary w-100 mb-3">Đăng ký tài khoản</button>
 
                 <!-- Link Đăng nhập -->
-                <div class="text-center">
+                <div class="text-center mb-3">
                     <span class="text-muted small">Đã có tài khoản?</span>
-                    <a href="login.jsp" class="text-decoration-none small text-gradient" style="font-weight: 600;">Đăng nhập</a>
+                    <a href="login.jsp" class="text-decoration-none small" style="font-weight: 600; color: var(--theme-accent);">Đăng nhập</a>
+                </div>
+                <div class="text-center pt-3 border-top border-secondary">
+                    <a href="index.jsp" class="text-decoration-none small text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg> Quay lại Trang chủ
+                    </a>
                 </div>
             </form>
         </div>

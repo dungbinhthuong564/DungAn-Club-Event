@@ -1,12 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.UserDTO"%>
-<%
-    UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-    if (user == null || !"Admin".equalsIgnoreCase(user.getRole())) {
-        response.sendRedirect("../login.jsp");
-        return;
-    }
-%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:if test="${empty sessionScope.loggedUser or sessionScope.loggedUser.role != 'Admin'}">
+    <c:redirect url="../login.jsp" />
+</c:if>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -41,16 +37,16 @@
             </div>
 
             <!-- Messages -->
-            <% if (request.getAttribute("errorMessage") != null) { %>
+            <c:if test="${not empty errorMessage}">
                 <div class="alert alert-danger border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444;">
-                    <%= request.getAttribute("errorMessage") %>
+                    ${errorMessage}
                 </div>
-            <% } %>
-            <% if (request.getAttribute("successMessage") != null) { %>
+            </c:if>
+            <c:if test="${not empty successMessage}">
                 <div class="alert alert-success border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">
-                    <%= request.getAttribute("successMessage") %>
+                    ${successMessage}
                 </div>
-            <% } %>
+            </c:if>
 
             <div class="row g-4 animate-fade-in">
                 <!-- Color customization card -->
@@ -83,7 +79,7 @@
                         
                         <form action="../PasswordController" method="POST" id="passwordForm">
                             <!-- CSRF token nếu có dùng ở servlet -->
-                            <input type="hidden" name="csrfToken" value="<%= session.getAttribute("csrfToken") %>">
+                            <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}">
                             
                             <div class="mb-3">
                                 <label for="txtOldPassword" class="form-label text-muted small">Mật khẩu cũ</label>

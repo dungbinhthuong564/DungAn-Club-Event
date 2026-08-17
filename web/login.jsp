@@ -1,4 +1,5 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -35,25 +36,25 @@
             <h3 class="mb-4 text-center">Đăng nhập</h3>
 
             <!-- Thông báo Lỗi nếu có -->
-            <% if (request.getAttribute("errorMessage") != null) { %>
+            <c:if test="${not empty errorMessage}">
                 <div class="alert alert-danger border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.9rem;">
-                    <%= request.getAttribute("errorMessage") %>
+                    ${errorMessage}
                 </div>
-            <% } %>
+            </c:if>
 
             <!-- Thông báo Thành công nếu có -->
-            <% if (request.getAttribute("successMessage") != null) { %>
+            <c:if test="${not empty successMessage}">
                 <div class="alert alert-success border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 0.9rem;">
-                    <%= request.getAttribute("successMessage") %>
+                    ${successMessage}
                 </div>
-            <% } %>
+            </c:if>
 
             <form action="LoginController" method="POST" id="loginForm">
                 <!-- Tên đăng nhập -->
                 <div class="mb-3">
                     <label for="txtUsername" class="form-label text-muted small">Tên đăng nhập</label>
                     <input type="text" class="form-control" id="txtUsername" name="txtUsername" 
-                           placeholder="Nhập username" value="<%= request.getAttribute("txtUsername") != null ? request.getAttribute("txtUsername") : "" %>" required>
+                           placeholder="Nhập username" value="${txtUsername}" required>
                     <div class="invalid-feedback">Vui lòng điền tên đăng nhập!</div>
                 </div>
 
@@ -71,10 +72,17 @@
                 <!-- Link Đăng ký & Đổi mật khẩu -->
                 <div class="text-center mb-2">
                     <span class="text-muted small">Chưa có tài khoản?</span>
-                    <a href="MainController?action=RegisterPage" class="text-decoration-none small text-gradient" style="font-weight: 600;">Đăng ký ngay</a>
+                    <a href="MainController?action=RegisterPage" class="text-decoration-none small" style="font-weight: 600; color: var(--theme-accent);">Đăng ký ngay</a>
                 </div>
-                <div class="text-center">
-                    <a href="changePassword.jsp" class="text-decoration-none small text-gradient" style="font-weight: 600;">Quên / Đổi mật khẩu?</a>
+                <div class="text-center mb-3">
+                    <a href="changePassword.jsp" class="text-decoration-none small" style="font-weight: 600; color: var(--theme-accent);">Quên / Đổi mật khẩu?</a>
+                </div>
+                <div class="text-center pt-3 border-top border-secondary">
+                    <a href="index.jsp" class="text-decoration-none small text-muted">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                        </svg> Quay lại Trang chủ
+                    </a>
                 </div>
             </form>
         </div>

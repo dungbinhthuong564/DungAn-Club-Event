@@ -1,12 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="model.UserDTO"%>
-<%
-    UserDTO user = (session != null) ? (UserDTO) session.getAttribute("loggedUser") : null;
-    if (user == null) {
-        response.sendRedirect("../login.jsp");
-        return;
-    }
-%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:if test="${empty sessionScope.loggedUser}">
+    <c:redirect url="../login.jsp" />
+</c:if>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -32,7 +28,7 @@
                 
                 <!-- Header Top -->
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-4 border-bottom border-secondary">
-                    <h1 class="h2 text-gradient">Hệ thống Quản trị: <%= user.getFullname() %></h1>
+                    <h1 class="h2 text-gradient">Hệ thống Quản trị: ${sessionScope.loggedUser.fullname}</h1>
                     <div class="btn-toolbar mb-2 mb-md-0">
                         <span class="badge bg-danger p-2">Quyền quản trị: Admin</span>
                     </div>
