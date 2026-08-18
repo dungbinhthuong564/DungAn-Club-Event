@@ -11,16 +11,7 @@
     <!-- Custom CSS -->
     <link href="assets/css/style.css" rel="stylesheet">
     <!-- Dynamic Theme Customizer Script -->
-    <script>
-        (function() {
-            let themeColor = localStorage.getItem('theme-color');
-            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-                themeColor = '#0ea5e9';
-            }
-            document.documentElement.style.setProperty('--theme-accent', themeColor);
-            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(135deg, ${themeColor} 0%, #6366f1 100%)`);
-        })();
-    </script>
+    <script src="${pageContext.request.contextPath}/assets/js/theme.js"></script>
 </head>
 <body class="d-flex align-items-center justify-content-center py-5 login-page">
     <div class="container animate-fade-in" style="max-width: 480px;">

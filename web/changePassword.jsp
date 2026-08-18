@@ -11,16 +11,8 @@
     <!-- Custom CSS -->
     <link href="assets/css/style.css" rel="stylesheet">
     <!-- Dynamic Theme Customizer Script -->
-    <script>
-        (function() {
-            let themeColor = localStorage.getItem('theme-color');
-            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-                themeColor = '#df42b1';
-            }
-            document.documentElement.style.setProperty('--theme-accent', themeColor);
-            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(90deg, ${themeColor} 0%, #a012e2 50%, #00f2fe 100%)`);
-        })();
-    </script>
+    <script>window.defaultThemeColor = '#df42b1';</script>
+    <script src="${pageContext.request.contextPath}/assets/js/theme.js"></script>
 </head>
 <body class="d-flex align-items-center justify-content-center py-5 login-page">
     
@@ -93,17 +85,7 @@
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Theme Customization Loader -->
-    <script>
-        (function() {
-            let themeColor = localStorage.getItem('theme-color');
-            if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-                themeColor = '#df42b1';
-            }
-            document.documentElement.style.setProperty('--theme-accent', themeColor);
-            document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(90deg, ${themeColor} 0%, #a012e2 50%, #00f2fe 100%)`);
-        })();
-    </script>
+
 </body>
 </html>
 

@@ -39,6 +39,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="assets/css/style.css" rel="stylesheet">
+    <!-- Dynamic Theme Customizer Script -->
+    <script src="${pageContext.request.contextPath}/assets/js/theme.js"></script>
 </head>
 <body>
 
@@ -513,14 +515,18 @@
 
     <!-- COUNTDOWN TIMER SCRIPT -->
     <script>
-        <% if (nextEvent != null) { %>
-            // Date formatting: yyyy-MM-ddTHH:mm:ss
-            const targetDateStr = "<%= new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").format(nextEvent.getEventDate()) %>";
-            const targetDate = new Date(targetDateStr).getTime();
-        <% } else { %>
-            // Default: 7 days, 12 hours from now if no events scheduled
-            const targetDate = new Date().getTime() + (7 * 24 + 12) * 60 * 60 * 1000;
-        <% } %>
+        <c:choose>
+            <c:when test="${not empty nextEvent}">
+                // Date formatting: yyyy-MM-ddTHH:mm:ss
+                <fmt:formatDate value="${nextEvent.eventDate}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="formattedDate" />
+                const targetDateStr = "${formattedDate}";
+                const targetDate = new Date(targetDateStr).getTime();
+            </c:when>
+            <c:otherwise>
+                // Default: 7 days, 12 hours from now if no events scheduled
+                const targetDate = new Date().getTime() + (7 * 24 + 12) * 60 * 60 * 1000;
+            </c:otherwise>
+        </c:choose>
 
         function updateCountdown() {
             const now = new Date().getTime();

@@ -52,16 +52,8 @@
 </header>
 
 <!-- Script khởi tạo màu chủ đề ngay lập tức từ localStorage trước khi render trang -->
-<script>
-    (function() {
-        let themeColor = localStorage.getItem('theme-color');
-        if (!themeColor || !themeColor.startsWith('#') || themeColor.length !== 7) {
-            themeColor = '#df42b1';
-        }
-        document.documentElement.style.setProperty('--theme-accent', themeColor);
-        document.documentElement.style.setProperty('--theme-accent-gradient', `linear-gradient(90deg, ${themeColor} 0%, #a012e2 50%, #00f2fe 100%)`);
-    })();
-</script>
+<script>window.defaultThemeColor = '#df42b1';</script>
+<script src="${pageContext.request.contextPath}/assets/js/theme.js"></script>
 
 <!-- CSS cho thanh tìm kiếm cao cấp và gợi ý tự động -->
 <style>
