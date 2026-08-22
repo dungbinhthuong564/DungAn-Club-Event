@@ -60,7 +60,6 @@
                     <li class="nav-item"><a class="nav-link" href="#about">Giới thiệu</a></li>
                     <li class="nav-item"><a class="nav-link" href="#clubs">Câu lạc bộ</a></li>
                     <li class="nav-item"><a class="nav-link" href="#events">Sự kiện</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#membership">Thành viên</a></li>
                     
                     <c:choose>
                         <c:when test="${not empty sessionScope.loggedUser}">
@@ -87,6 +86,14 @@
 
     <!-- HERO AREA -->
     <section class="hero-area text-center d-flex align-items-center">
+        <!-- Background Video -->
+        <video autoplay loop muted playsinline class="hero-bg-video">
+            <source src="${pageContext.request.contextPath}/assets/video/4527717.mp4" type="video/mp4">
+            Trình duyệt của bạn không hỗ trợ video nền.
+        </video>
+        <!-- Overlay to ensure text readability -->
+        <div class="hero-video-overlay"></div>
+
         <div class="container hero-content animate-fade-in">
             <span class="badge bg-secondary px-3 py-2 mb-3 text-uppercase font-weight-700" style="letter-spacing: 2px; background-color: rgba(223, 66, 177, 0.15) !important; color: var(--theme-accent); border: 1.5px solid rgba(223, 66, 177, 0.3);">
                 Đại hội Câu lạc bộ & Sự kiện 2026
@@ -314,130 +321,6 @@
                                 </div>
                             </c:otherwise>
                         </c:choose>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- MEMBERSHIP SECTION -->
-    <section id="membership" class="section-padding" style="background-color: rgba(18, 9, 46, 0.3);">
-        <div class="container">
-            <div class="section-heading text-center">
-                <h2>Gói thành viên & Quyền lợi</h2>
-                <p>Lựa chọn cấp độ thành viên phù hợp nhất với tần suất hoạt động của bạn</p>
-            </div>
-
-            <div class="row g-4 justify-content-center">
-                <!-- Free Tier -->
-                <div class="col-md-4">
-                    <div class="price-card">
-                        <h4 class="price-title">Khách tự do</h4>
-                        <div class="price-value">
-                            <span class="amount">0</span><span class="currency">đ</span>
-                            <span class="period">/ Vĩnh viễn</span>
-                        </div>
-                        <ul class="price-features">
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Xem tin tức & sự kiện công khai
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Đăng ký vé sự kiện mở rộng
-                            </li>
-                            <li class="text-muted">
-                                <del>Gia nhập Câu lạc bộ chính thức</del>
-                            </li>
-                            <li class="text-muted">
-                                <del>Phê duyệt hay quản lý sự kiện</del>
-                            </li>
-                        </ul>
-                        <div class="mt-4">
-                            <a href="MainController?action=RegisterPage" class="btn btn-secondary w-100">Đăng ký tài khoản</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Official Active Member Tier -->
-                <div class="col-md-4">
-                    <div class="price-card featured">
-                        <span class="price-badge">Phổ biến</span>
-                        <h4 class="price-title">Thành viên CLB</h4>
-                        <div class="price-value">
-                            <span class="amount">0</span><span class="currency">đ</span>
-                            <span class="period">/ Miễn phí học sinh</span>
-                        </div>
-                        <ul class="price-features">
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Gia nhập các CLB không giới hạn
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Đăng ký mọi sự kiện có giới hạn vé
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Nhận thông báo thông tin nội bộ
-                            </li>
-                            <li class="text-muted">
-                                <del>Phê duyệt hay quản lý sự kiện</del>
-                            </li>
-                        </ul>
-                        <div class="mt-4">
-                            <a href="MainController?action=RegisterPage" class="btn btn-primary w-100">Đăng ký tham gia</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Executive / Admin Tier -->
-                <div class="col-md-4">
-                    <div class="price-card">
-                        <h4 class="price-title">Ban điều hành</h4>
-                        <div class="price-value">
-                            <span class="amount">0</span><span class="currency">đ</span>
-                            <span class="period">/ Được bầu cử</span>
-                        </div>
-                        <ul class="price-features">
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Quản trị câu lạc bộ & danh mục
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Tạo, hủy, sửa thông tin sự kiện
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Phê duyệt đăng ký tham gia sự kiện
-                            </li>
-                            <li>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill" viewBox="0 0 16 16">
-                                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                                </svg>
-                                Phê duyệt & phân quyền thành viên CLB
-                            </li>
-                        </ul>
-                        <div class="mt-4">
-                            <a href="login.jsp" class="btn btn-secondary w-100">Đăng nhập Admin</a>
-                        </div>
                     </div>
                 </div>
             </div>
