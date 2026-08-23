@@ -31,6 +31,7 @@
                 <div class="alert alert-danger border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.9rem;">
                     ${errorMessage}
                 </div>
+                <c:remove var="errorMessage" scope="session"/>
             </c:if>
 
             <!-- Thông báo Thành công nếu có -->
@@ -38,6 +39,7 @@
                 <div class="alert alert-success border-0 rounded-3 text-center mb-4 py-2" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 0.9rem;">
                     ${successMessage}
                 </div>
+                <c:remove var="successMessage" scope="session"/>
             </c:if>
 
             <form action="LoginController" method="POST" id="loginForm">

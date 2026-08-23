@@ -41,11 +41,13 @@
                 <div class="alert alert-danger border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(239, 68, 68, 0.15); color: #ef4444;">
                     ${errorMessage}
                 </div>
+                <c:remove var="errorMessage" scope="session"/>
             </c:if>
             <c:if test="${not empty successMessage}">
                 <div class="alert alert-success border-0 rounded-3 mb-4 py-3 animate-fade-in" role="alert" style="background-color: rgba(16, 185, 129, 0.15); color: #10b981;">
                     ${successMessage}
                 </div>
+                <c:remove var="successMessage" scope="session"/>
             </c:if>
 
             <div class="row g-4 animate-fade-in">

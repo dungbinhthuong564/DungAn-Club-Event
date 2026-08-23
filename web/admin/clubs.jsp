@@ -106,7 +106,7 @@
                     <h5 class="modal-title">Thêm Câu lạc bộ mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="AdminController" method="POST">
+                <form action="AdminController" method="POST" id="addClubForm">
                     <input type="hidden" name="action" value="AdminAddClub"/>
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
                     <div class="modal-body">
@@ -130,12 +130,10 @@
                                 </c:forEach>
                             </select>
                         </div>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" id="txtStatus" name="txtStatus" checked>
-                            <label class="form-check-label text-muted small" for="txtStatus">Trạng thái Hoạt động</label>
-                        </div>
+                         <input type="checkbox" id="txtStatus" name="txtStatus" checked style="display: none;">
                     </div>
                     <div class="modal-footer border-secondary">
+                        <button type="button" id="btnAddClubStatus" class="btn btn-outline-success me-auto">Trạng thái: Hoạt động</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-primary">Thêm mới</button>
                     </div>
@@ -152,7 +150,7 @@
                     <h5 class="modal-title">Cập nhật Câu lạc bộ</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="AdminController" method="POST">
+                <form action="AdminController" method="POST" id="editClubForm">
                     <input type="hidden" name="action" value="AdminUpdateClub"/>
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
                     <div class="modal-body">
@@ -176,12 +174,10 @@
                                 </c:forEach>
                             </select>
                         </div>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" id="editStatus" name="txtStatus">
-                            <label class="form-check-label text-muted small" for="editStatus">Trạng thái Hoạt động</label>
-                        </div>
+                         <input type="checkbox" id="editStatus" name="txtStatus" style="display: none;">
                     </div>
                     <div class="modal-footer border-secondary">
+                        <button type="button" id="btnEditClubStatus" class="btn btn-outline-danger me-auto">Ngừng hoạt động</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-primary">Cập nhật</button>
                     </div>
@@ -193,14 +189,56 @@
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script điền thông tin khi sửa -->
+    <!-- Script điền thông tin và cập nhật trạng thái -->
     <script>
+        // Toggle Status in Add Modal
+        function updateAddClubStatusButton(status) {
+            const btn = document.getElementById('btnAddClubStatus');
+            if (status) {
+                btn.innerText = 'Trạng thái: Hoạt động';
+                btn.className = 'btn btn-outline-success me-auto';
+            } else {
+                btn.innerText = 'Trạng thái: Ngừng hoạt động';
+                btn.className = 'btn btn-outline-danger me-auto';
+            }
+        }
+
+        document.getElementById('btnAddClubStatus').addEventListener('click', function() {
+            const checkbox = document.getElementById('txtStatus');
+            checkbox.checked = !checkbox.checked;
+            updateAddClubStatusButton(checkbox.checked);
+        });
+
+        // Toggle Status in Edit Modal
+        function updateEditClubStatusButton(status) {
+            const btn = document.getElementById('btnEditClubStatus');
+            if (status) {
+                btn.innerText = 'Ngừng hoạt động';
+                btn.className = 'btn btn-outline-danger me-auto';
+            } else {
+                btn.innerText = 'Kích hoạt hoạt động';
+                btn.className = 'btn btn-outline-success me-auto';
+            }
+        }
+
+        document.getElementById('btnEditClubStatus').addEventListener('click', function() {
+            const checkbox = document.getElementById('editStatus');
+            checkbox.checked = !checkbox.checked;
+            updateEditClubStatusButton(checkbox.checked);
+        });
+
+        // Initialize Add Status
+        updateAddClubStatusButton(true);
+
         function editClub(id, name, desc, catId, status) {
             document.getElementById('editClubId').value = id;
             document.getElementById('editClubName').value = name;
             document.getElementById('editDescription').value = desc;
             document.getElementById('editCategoryId').value = catId;
+            
+            // Status checkbox and button
             document.getElementById('editStatus').checked = status;
+            updateEditClubStatusButton(status);
 
             var editModal = new bootstrap.Modal(document.getElementById('editClubModal'));
             editModal.show();

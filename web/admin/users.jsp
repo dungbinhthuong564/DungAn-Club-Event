@@ -121,7 +121,7 @@
                     <h5 class="modal-title">Thêm Người dùng mới</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="AdminController" method="POST">
+                <form action="AdminController" method="POST" id="addUserForm">
                     <input type="hidden" name="action" value="AdminAddUser"/>
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
                     <div class="modal-body">
@@ -152,12 +152,10 @@
                                 <option value="Admin">Quản trị viên (Admin)</option>
                             </select>
                         </div>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" id="txtStatus" name="txtStatus" checked>
-                            <label class="form-check-label text-muted small" for="txtStatus">Trạng thái Hoạt động</label>
-                        </div>
+                        <input type="checkbox" id="txtStatus" name="txtStatus" checked style="display: none;">
                     </div>
                     <div class="modal-footer border-secondary">
+                        <button type="button" id="btnAddUserStatus" class="btn btn-outline-success me-auto">Trạng thái: Hoạt động</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-primary">Thêm mới</button>
                     </div>
@@ -174,7 +172,7 @@
                     <h5 class="modal-title">Cập nhật Người dùng</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="AdminController" method="POST">
+                <form action="AdminController" method="POST" id="editUserForm">
                     <input type="hidden" name="action" value="AdminUpdateUser"/>
                     <input type="hidden" name="csrfToken" value="${sessionScope.csrfToken}"/>
                     <div class="modal-body">
@@ -187,16 +185,12 @@
                             <input type="text" class="form-control bg-secondary" id="editUsername" name="txtUsername" readonly>
                         </div>
                         <div class="mb-3">
-                            <label for="editPassword" class="form-label text-muted small">Mật khẩu mới (Để trống nếu giữ nguyên)</label>
-                            <input type="password" class="form-control" id="editPassword" name="txtPassword" placeholder="Thay đổi mật khẩu">
+                            <label for="editFullname" class="form-label text-muted small">Họ và tên (Không thể sửa)</label>
+                            <input type="text" class="form-control bg-secondary" id="editFullname" name="txtFullname" readonly>
                         </div>
                         <div class="mb-3">
-                            <label for="editFullname" class="form-label text-muted small">Họ và tên</label>
-                            <input type="text" class="form-control" id="editFullname" name="txtFullname" required>
-                        </div>
-                        <div class="mb-3">
-                            <label for="editEmail" class="form-label text-muted small">Email</label>
-                            <input type="email" class="form-control" id="editEmail" name="txtEmail" required>
+                            <label for="editEmail" class="form-label text-muted small">Email (Không thể sửa)</label>
+                            <input type="email" class="form-control bg-secondary" id="editEmail" name="txtEmail" readonly>
                         </div>
                         <div class="mb-3">
                             <label for="editRole" class="form-label text-muted small">Vai trò / Quyền hạn</label>
@@ -205,12 +199,10 @@
                                 <option value="Admin">Quản trị viên (Admin)</option>
                             </select>
                         </div>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" id="editStatus" name="txtStatus">
-                            <label class="form-check-label text-muted small" for="editStatus">Trạng thái Hoạt động</label>
-                        </div>
+                        <input type="checkbox" id="editStatus" name="txtStatus" style="display: none;">
                     </div>
                     <div class="modal-footer border-secondary">
+                        <button type="button" id="btnEditUserStatus" class="btn btn-outline-danger me-auto">Khóa tài khoản</button>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
                         <button type="submit" class="btn btn-primary">Cập nhật</button>
                     </div>
@@ -222,16 +214,57 @@
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script điền thông tin khi sửa -->
+    <!-- Script điền thông tin và cập nhật trạng thái -->
     <script>
+        // Toggle Status in Add Modal
+        function updateAddUserStatusButton(status) {
+            const btn = document.getElementById('btnAddUserStatus');
+            if (status) {
+                btn.innerText = 'Trạng thái: Hoạt động';
+                btn.className = 'btn btn-outline-success me-auto';
+            } else {
+                btn.innerText = 'Trạng thái: Khóa';
+                btn.className = 'btn btn-outline-danger me-auto';
+            }
+        }
+
+        document.getElementById('btnAddUserStatus').addEventListener('click', function() {
+            const checkbox = document.getElementById('txtStatus');
+            checkbox.checked = !checkbox.checked;
+            updateAddUserStatusButton(checkbox.checked);
+        });
+
+        // Toggle Status in Edit Modal
+        function updateEditUserStatusButton(status) {
+            const btn = document.getElementById('btnEditUserStatus');
+            if (status) {
+                btn.innerText = 'Khóa tài khoản';
+                btn.className = 'btn btn-outline-danger me-auto';
+            } else {
+                btn.innerText = 'Mở khóa tài khoản';
+                btn.className = 'btn btn-outline-success me-auto';
+            }
+        }
+
+        document.getElementById('btnEditUserStatus').addEventListener('click', function() {
+            const checkbox = document.getElementById('editStatus');
+            checkbox.checked = !checkbox.checked;
+            updateEditUserStatusButton(checkbox.checked);
+        });
+
+        // Initialize Add Status
+        updateAddUserStatusButton(true);
+
         function editUser(id, username, fullname, email, role, status) {
             document.getElementById('editId').value = id;
             document.getElementById('editUsername').value = username;
-            document.getElementById('editPassword').value = ""; // Luôn xóa trắng mật khẩu khi mở modal sửa
             document.getElementById('editFullname').value = fullname;
             document.getElementById('editEmail').value = email;
             document.getElementById('editRole').value = role;
+            
+            // Status checkbox and button
             document.getElementById('editStatus').checked = status;
+            updateEditUserStatusButton(status);
 
             var editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
             editModal.show();

@@ -375,7 +375,7 @@
                 <div class="col-md-4">
                     <h5>Thông tin liên hệ</h5>
                     <ul class="list-unstyled text-muted">
-                        <li class="mb-2"><strong>Địa chỉ:</strong> Khu Công nghệ cao Hòa Lạc, Thạch Thất, Hà Nội</li>
+                        <li class="mb-2"><strong>Địa chỉ:</strong> Nhà Văn hóa Sinh viên TP.HCM</li>
                         <li class="mb-2"><strong>Điện thoại:</strong> +84 (024) 7300 1866</li>
                         <li class="mb-2"><strong>Email:</strong> support@hoamai.edu.vn</li>
                     </ul>
@@ -383,11 +383,8 @@
             </div>
             <hr class="border-secondary mt-5 mb-4">
             <div class="row align-items-center">
-                <div class="col-md-6 text-center text-md-start">
+                <div class="col-12 text-center text-muted">
                     <p class="mb-0">&copy; 2026 HoaMai Event & Club. Bảo lưu mọi quyền.</p>
-                </div>
-                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0 text-muted small">
-                    Thiết kế dựa trên phong cách Colorlib Confer
                 </div>
             </div>
         </div>
